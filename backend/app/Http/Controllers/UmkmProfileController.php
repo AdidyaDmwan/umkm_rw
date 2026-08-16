@@ -1,0 +1,158 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\UmkmProfile;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+
+class UmkmProfileController extends Controller
+{
+    /**
+     * Katalog UMKM untuk warga (FR-04). Publik, tidak perlu login.
+     * Hanya menampilkan UMKM yang sudah disetujui admin.
+     */
+    public function index(Request $request)
+    {
+        $query = UmkmProfile::with(['category', 'user'])
+            ->where('status', 'approved');
+
+        if ($request->has('category_id')) {
+            $query->where('category_id', $request->category_id);
+        }
+
+        if ($request->has('search')) {
+            $query->where('business_name', 'like', '%' . $request->search . '%');
+        }
+
+        return response()->json($query->get());
+    }
+
+    /**
+     * Detail satu UMKM beserta produk-produknya.
+     */
+    public function show(UmkmProfile $umkm)
+    {
+        $umkm->load(['category', 'user', 'products']);
+
+        return response()->json($umkm);
+    }
+
+    /**
+     * Pendaftaran UMKM baru (FR-01). Wajib login.
+     * Role user otomatis naik jadi 'umkm_owner' kalau sebelumnya 'warga'.
+     */
+    public function store(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'category_id' => 'required|exists:categories,id',
+            'business_name' => 'required|string|max:150',
+            'description' => 'nullable|string',
+            'operating_hours' => 'nullable|string|max:100',
+            'location_detail' => 'nullable|string|max:255',
+            'show_contact' => 'boolean',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'message' => 'Data yang dikirim tidak valid.',
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+
+        $user = $request->user();
+
+        $umkm = UmkmProfile::create([
+            'user_id' => $user->id,
+            'category_id' => $request->category_id,
+            'business_name' => $request->business_name,
+            'description' => $request->description,
+            'operating_hours' => $request->operating_hours,
+            'location_detail' => $request->location_detail,
+            'show_contact' => $request->show_contact ?? true,
+            'status' => 'pending',
+        ]);
+
+        if ($user->role === 'warga') {
+            $user->update(['role' => 'umkm_owner']);
+        }
+
+        return response()->json([
+            'message' => 'Pendaftaran UMKM berhasil, menunggu persetujuan admin.',
+            'umkm' => $umkm,
+        ], 201);
+    }
+
+    /**
+     * Edit profil UMKM (FR-03). Hanya pemilik UMKM itu sendiri yang boleh.
+     */
+    public function update(Request $request, UmkmProfile $umkm)
+    {
+        if ($umkm->user_id !== $request->user()->id) {
+            return response()->json([
+                'message' => 'Kamu tidak punya izin mengubah UMKM ini.',
+            ], 403);
+        }
+
+        $validator = Validator::make($request->all(), [
+            'category_id' => 'sometimes|exists:categories,id',
+            'business_name' => 'sometimes|string|max:150',
+            'description' => 'nullable|string',
+            'operating_hours' => 'nullable|string|max:100',
+            'location_detail' => 'nullable|string|max:255',
+            'show_contact' => 'boolean',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'message' => 'Data yang dikirim tidak valid.',
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+
+        $umkm->update($validator->validated());
+
+        return response()->json([
+            'message' => 'Profil UMKM berhasil diperbarui.',
+            'umkm' => $umkm,
+        ]);
+    }
+
+    /**
+     * Setujui pendaftaran UMKM (FR-02). Hanya admin.
+     */
+    public function approve(Request $request, UmkmProfile $umkm)
+    {
+        if ($request->user()->role !== 'admin') {
+            return response()->json([
+                'message' => 'Hanya admin yang boleh menyetujui UMKM.',
+            ], 403);
+        }
+
+        $umkm->update(['status' => 'approved']);
+
+        return response()->json([
+            'message' => 'UMKM berhasil disetujui.',
+            'umkm' => $umkm,
+        ]);
+    }
+
+    /**
+     * Tolak pendaftaran UMKM (FR-02). Hanya admin.
+     */
+    public function reject(Request $request, UmkmProfile $umkm)
+    {
+        if ($request->user()->role !== 'admin') {
+            return response()->json([
+                'message' => 'Hanya admin yang boleh menolak UMKM.',
+            ], 403);
+        }
+
+        $umkm->update(['status' => 'rejected']);
+
+        return response()->json([
+            'message' => 'UMKM berhasil ditolak.',
+            'umkm' => $umkm,
+        ]);
+    }
+}
