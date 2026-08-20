@@ -3,6 +3,7 @@ import Login from './pages/Login'
 import Register from './pages/Register'
 import Beranda from './pages/Beranda'
 import DetailUmkm from './pages/DetailUmkm'
+import DetailProduk from './pages/DetailProduk'
 
 function App() {
   return (
@@ -11,6 +12,7 @@ function App() {
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
       <Route path="/umkm/:id" element={<DetailUmkm />} />
+      <Route path="/produk/:id" element={<DetailProduk />} />
     </Routes>
   )
 }

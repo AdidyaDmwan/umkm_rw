@@ -55,7 +55,7 @@ Dokumen ini adalah referensi teknis backend untuk dipakai AI coding assistant (G
 | Method | Endpoint | Auth | Body | Catatan |
 |---|---|---|---|---|
 | GET | `/products` | Tidak | Query: `?umkm_id=`, `?stock_status=`, `?search=` | Hanya dari UMKM `approved` |
-| GET | `/products/{id}` | Tidak | - | Termasuk `umkmProfile`, `reviews.user` |
+| GET | `/products/{id}` | Tidak | - | Termasuk `umkmProfile.user` (untuk kontak WA) dan `reviews.user` |
 | POST | `/umkm/{umkm_id}/products` | Ya (pemilik UMKM) | `name, photo_url, price, stock_status` | |
 | PUT | `/products/{id}` | Ya (pemilik) | Field di atas, opsional | |
 | PATCH | `/products/{id}/stock` | Ya (pemilik) | - (tanpa body) | Toggle available/out otomatis |

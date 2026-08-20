@@ -40,7 +40,7 @@ class ProductController extends Controller
      */
     public function show(Product $product)
     {
-        $product->load(['umkmProfile', 'reviews.user']);
+        $product->load(['umkmProfile.user', 'reviews.user']);
 
         return response()->json($product);
     }
