@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 
 class UmkmProfile extends Model
 {
@@ -18,6 +19,7 @@ class UmkmProfile extends Model
         'user_id',
         'category_id',
         'business_name',
+        'photo_url',
         'description',
         'operating_hours',
         'location_detail',
@@ -39,6 +41,23 @@ class UmkmProfile extends Model
             'is_featured' => 'boolean',
             'featured_until' => 'date',
         ];
+    }
+
+    /**
+     * Semua review dari semua produk milik UMKM ini, dipakai untuk
+     * menghitung rating rata-rata (average_rating) di katalog Beranda.
+     * Relasi 2 tingkat: UmkmProfile -> Product -> Review.
+     */
+    public function reviews(): HasManyThrough
+    {
+        return $this->hasManyThrough(
+            Review::class,
+            Product::class,
+            'umkm_id',   // foreign key di tabel products
+            'product_id', // foreign key di tabel reviews
+            'id',         // local key di umkm_profiles
+            'id'          // local key di products
+        );
     }
 
     /**

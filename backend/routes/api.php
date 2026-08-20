@@ -1,11 +1,13 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\UmkmProfileController;
+use App\Http\Controllers\UploadController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -14,6 +16,7 @@ Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
 
 Route::get('/umkm', [UmkmProfileController::class, 'index']);
+Route::get('/umkm/pending', [UmkmProfileController::class, 'pending'])->middleware('auth:sanctum');
 Route::get('/umkm/{umkm}', [UmkmProfileController::class, 'show']);
 
 Route::get('/products', [ProductController::class, 'index']);
@@ -21,6 +24,8 @@ Route::get('/products/{product}', [ProductController::class, 'show']);
 
 Route::get('/events', [EventController::class, 'index']);
 Route::get('/events/{event}', [EventController::class, 'show']);
+
+Route::get('/categories', [CategoryController::class, 'index']);
 
 // Route yang butuh login (harus menyertakan token Sanctum yang valid)
 Route::middleware('auth:sanctum')->group(function () {
@@ -30,6 +35,7 @@ Route::middleware('auth:sanctum')->group(function () {
         return $request->user();
     });
 
+    Route::get('/umkm/pending', [UmkmProfileController::class, 'pending']);
     Route::post('/umkm', [UmkmProfileController::class, 'store']);
     Route::put('/umkm/{umkm}', [UmkmProfileController::class, 'update']);
     Route::patch('/umkm/{umkm}/approve', [UmkmProfileController::class, 'approve']);
@@ -49,4 +55,6 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/events', [EventController::class, 'store']);
     Route::post('/events/{event}/participants', [EventController::class, 'addParticipant']);
     Route::delete('/events/{event}/participants/{umkm}', [EventController::class, 'removeParticipant']);
+
+    Route::post('/uploads', [UploadController::class, 'store']);
 });

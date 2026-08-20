@@ -1,0 +1,129 @@
+# API Reference — Platform Ekonomi UMKM RW
+
+Dokumen ini adalah referensi teknis backend untuk dipakai AI coding assistant (Gemini/lainnya) saat membangun frontend React. Backend sudah selesai dan teruji penuh lewat Postman, JANGAN diubah strukturnya kecuali memang diperlukan dan dikonfirmasi dulu ke developer.
+
+## Konfigurasi Dasar
+
+- **Base URL:** `http://127.0.0.1:8000/api`
+- **Auth:** Laravel Sanctum, token-based (Bearer Token di header `Authorization`)
+- **API client sudah tersedia** di `frontend/src/api/client.js` (axios instance, otomatis menyertakan token dari `localStorage.getItem('token')` di setiap request). SELALU pakai `apiClient` ini, jangan bikin instance axios baru.
+
+## Konsep Role & Autentikasi
+
+- User punya 1 field `role`: `warga` | `umkm_owner` | `admin`
+- Registrasi via `/register` SELALU menghasilkan role `warga`, tidak bisa dipilih
+- Role naik jadi `umkm_owner` otomatis di backend saat warga mendaftarkan UMKM pertama (tidak perlu ditangani di frontend)
+- Role `admin` tidak bisa didaftarkan lewat form, hanya untuk akun Karang Taruna yang sudah di-set manual
+
+## Endpoint Lengkap
+
+### Category
+
+| Method | Endpoint | Auth | Body | Catatan |
+|---|---|---|---|---|
+| GET | `/categories` | Tidak | - | List semua kategori, dipakai untuk dropdown/filter |
+
+### Upload
+
+| Method | Endpoint | Auth | Body | Catatan |
+|---|---|---|---|---|
+| POST | `/uploads` | Ya | `multipart/form-data`, field `photo` (file, max 2MB, jpg/jpeg/png/webp) | Response: `{message, url}`. Panggil ini DULU, baru sertakan `url` hasilnya sebagai `photo_url` di endpoint Product/UMKM |
+
+### Auth (publik & terautentikasi campur)
+
+| Method | Endpoint | Auth | Body | Response Sukses |
+|---|---|---|---|---|
+| POST | `/register` | Tidak | `name, phone_whatsapp, address, password` | 201, `{message, user, token}` |
+| POST | `/login` | Tidak | `phone_whatsapp, password` | 200, `{message, user, token}` |
+| POST | `/logout` | Ya | - | 200, `{message}` |
+| GET | `/user` | Ya | - | 200, data user yang login |
+
+### UMKM Profile
+
+| Method | Endpoint | Auth | Body | Catatan |
+|---|---|---|---|---|
+| GET | `/umkm` | Tidak | Query: `?category_id=`, `?search=` | Hanya tampilkan status `approved` |
+| GET | `/umkm/pending` | Ya (admin) | - | Daftar UMKM menunggu persetujuan, untuk dashboard admin |
+| GET | `/umkm/{id}` | Tidak | - | Termasuk `category`, `user`, `products` |
+| POST | `/umkm` | Ya | `category_id, business_name, photo_url, description, operating_hours, location_detail, show_contact` | Status otomatis `pending` |
+| PUT | `/umkm/{id}` | Ya (pemilik) | Field apapun di atas, opsional | 403 kalau bukan pemilik |
+| PATCH | `/umkm/{id}/approve` | Ya (admin) | - | 403 kalau bukan admin |
+| PATCH | `/umkm/{id}/reject` | Ya (admin) | - | 403 kalau bukan admin |
+
+### Product
+
+| Method | Endpoint | Auth | Body | Catatan |
+|---|---|---|---|---|
+| GET | `/products` | Tidak | Query: `?umkm_id=`, `?stock_status=`, `?search=` | Hanya dari UMKM `approved` |
+| GET | `/products/{id}` | Tidak | - | Termasuk `umkmProfile`, `reviews.user` |
+| POST | `/umkm/{umkm_id}/products` | Ya (pemilik UMKM) | `name, photo_url, price, stock_status` | |
+| PUT | `/products/{id}` | Ya (pemilik) | Field di atas, opsional | |
+| PATCH | `/products/{id}/stock` | Ya (pemilik) | - (tanpa body) | Toggle available/out otomatis |
+| DELETE | `/products/{id}` | Ya (pemilik) | - | |
+
+### Review
+
+| Method | Endpoint | Auth | Body | Catatan |
+|---|---|---|---|---|
+| POST | `/products/{id}/reviews` | Ya | `rating (1-5), comment` | 409 kalau sudah pernah review produk ini |
+
+### Favorite
+
+| Method | Endpoint | Auth | Body | Catatan |
+|---|---|---|---|---|
+| POST | `/products/{id}/favorite` | Ya | - | 409 kalau sudah difavoritkan |
+| DELETE | `/products/{id}/favorite` | Ya | - | Aman dipanggil walau belum difavoritkan |
+| GET | `/my-favorites` | Ya | - | List produk favorit user yang login |
+
+### Event
+
+| Method | Endpoint | Auth | Body | Catatan |
+|---|---|---|---|---|
+| GET | `/events` | Tidak | - | Diurutkan berdasarkan `event_date` |
+| GET | `/events/{id}` | Tidak | - | Termasuk `umkm_profiles` peserta |
+| POST | `/events` | Ya (admin) | `title, description, event_date` | |
+| POST | `/events/{id}/participants` | Ya (admin) | `umkm_id` | 409 kalau UMKM sudah terdaftar |
+| DELETE | `/events/{id}/participants/{umkm_id}` | Ya (admin) | - | |
+
+## Struktur Data Utama
+
+```
+Category: { id, name, created_at, updated_at } // id 1-4: Makanan, Jasa, Kerajinan, Sembako
+User: { id, name, phone_whatsapp, address, role, created_at, updated_at }
+// password_hash TIDAK PERNAH muncul di response (hidden)
+
+UmkmProfile: {
+  id, user_id, category_id, business_name, photo_url,
+  description, operating_hours, location_detail, show_contact (boolean),
+  is_featured (boolean), featured_until (date/null),
+  status ('pending'|'approved'|'rejected'),
+  reviews_avg_rating (string desimal atau null kalau belum ada review, misal "4.5000"),
+  reviews_count (integer),
+  created_at, updated_at
+}
+
+Product: {
+  id, umkm_id, name, photo_url, price (string, 2 desimal),
+  stock_status ('available'|'out'), created_at, updated_at
+}
+
+Review: { id, product_id, user_id, rating (1-5), comment, created_at, updated_at }
+
+Event: { id, title, description, event_date, created_at, updated_at }
+```
+
+## Respons Error Standar
+
+- `401` — belum login / token tidak valid: `{message: "Unauthenticated."}`
+- `403` — sudah login tapi tidak berhak: `{message: "..."}`
+- `409` — konflik data (misal duplikat): `{message: "..."}`
+- `422` — validasi gagal: `{message: "...", errors: {field: [...]}}`
+
+## Catatan Desain Penting (JANGAN dilanggar saat membangun UI)
+
+1. **Tidak ada sistem chat internal.** Kontak ke penjual selalu lewat deep-link WhatsApp (`https://wa.me/{nomor}?text={pesan}`), dibuat di frontend, bukan API.
+2. **Tidak ada sistem pembayaran online.** Transaksi COD/manual di luar sistem.
+3. **Toggle stok harus 1-klik**, jangan dibuatkan form/modal konfirmasi tambahan (FR-14, hasil temuan wawancara UMKM owner yang tidak mau ribet).
+4. **Trust dibangun dari rating/ulasan, bukan badge verifikasi.** Jangan tambahkan elemen UI yang menyiratkan "akun terverifikasi" secara resmi.
+5. Field `price` dari API berbentuk **string** (misal `"150000.00"`), perlu `parseFloat()` sebelum diformat sebagai mata uang di UI.
+6. **Alur upload foto adalah 2 langkah**: (1) `POST /uploads` dengan file, dapat `url` baliknya, (2) sertakan `url` itu sebagai `photo_url` saat create/update Product atau UMKM. Field upload di form JANGAN langsung dikirim sebagai bagian dari body Product/UMKM.

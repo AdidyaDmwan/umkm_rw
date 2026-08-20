@@ -15,6 +15,8 @@ class UmkmProfileController extends Controller
     public function index(Request $request)
     {
         $query = UmkmProfile::with(['category', 'user'])
+            ->withAvg('reviews', 'rating')
+            ->withCount('reviews')
             ->where('status', 'approved');
 
         if ($request->has('category_id')) {
@@ -29,11 +31,31 @@ class UmkmProfileController extends Controller
     }
 
     /**
+     * Daftar UMKM berstatus pending, untuk halaman "Persetujuan UMKM" admin.
+     */
+    public function pending(Request $request)
+    {
+        if ($request->user()->role !== 'admin') {
+            return response()->json([
+                'message' => 'Hanya admin yang boleh melihat daftar ini.',
+            ], 403);
+        }
+
+        $umkm = UmkmProfile::with(['category', 'user'])
+            ->where('status', 'pending')
+            ->get();
+
+        return response()->json($umkm);
+    }
+
+    /**
      * Detail satu UMKM beserta produk-produknya.
      */
     public function show(UmkmProfile $umkm)
     {
         $umkm->load(['category', 'user', 'products']);
+        $umkm->loadAvg('reviews', 'rating');
+        $umkm->loadCount('reviews');
 
         return response()->json($umkm);
     }
@@ -47,6 +69,7 @@ class UmkmProfileController extends Controller
         $validator = Validator::make($request->all(), [
             'category_id' => 'required|exists:categories,id',
             'business_name' => 'required|string|max:150',
+            'photo_url' => 'nullable|string|max:255',
             'description' => 'nullable|string',
             'operating_hours' => 'nullable|string|max:100',
             'location_detail' => 'nullable|string|max:255',
@@ -66,6 +89,7 @@ class UmkmProfileController extends Controller
             'user_id' => $user->id,
             'category_id' => $request->category_id,
             'business_name' => $request->business_name,
+            'photo_url' => $request->photo_url,
             'description' => $request->description,
             'operating_hours' => $request->operating_hours,
             'location_detail' => $request->location_detail,
@@ -97,6 +121,7 @@ class UmkmProfileController extends Controller
         $validator = Validator::make($request->all(), [
             'category_id' => 'sometimes|exists:categories,id',
             'business_name' => 'sometimes|string|max:150',
+            'photo_url' => 'nullable|string|max:255',
             'description' => 'nullable|string',
             'operating_hours' => 'nullable|string|max:100',
             'location_detail' => 'nullable|string|max:255',
