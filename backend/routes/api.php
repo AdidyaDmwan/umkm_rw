@@ -35,11 +35,12 @@ Route::middleware('auth:sanctum')->group(function () {
         return $request->user();
     });
 
-    Route::get('/umkm/pending', [UmkmProfileController::class, 'pending']);
+    Route::get('/my-umkm', [UmkmProfileController::class, 'myUmkm']);
     Route::post('/umkm', [UmkmProfileController::class, 'store']);
     Route::put('/umkm/{umkm}', [UmkmProfileController::class, 'update']);
     Route::patch('/umkm/{umkm}/approve', [UmkmProfileController::class, 'approve']);
     Route::patch('/umkm/{umkm}/reject', [UmkmProfileController::class, 'reject']);
+    Route::patch('/umkm/{umkm}/feature', [UmkmProfileController::class, 'feature']);
 
     Route::post('/umkm/{umkm}/products', [ProductController::class, 'store']);
     Route::put('/products/{product}', [ProductController::class, 'update']);

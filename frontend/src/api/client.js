@@ -8,6 +8,11 @@ const apiClient = axios.create({
   },
 })
 
+// Base URL backend TANPA suffix /api, dipakai untuk menyusun URL gambar
+// (photo_url dari API selalu relatif, misal "/storage/uploads/xyz.jpg",
+// perlu digabung dengan ini supaya bisa ditampilkan sebagai <img src>)
+export const BACKEND_ORIGIN = 'http://127.0.0.1:8000'
+
 // Setiap request otomatis menyertakan token (kalau ada), supaya kita
 // tidak perlu tulis ulang logic ini di setiap halaman yang butuh login.
 apiClient.interceptors.request.use((config) => {

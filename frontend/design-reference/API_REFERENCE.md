@@ -42,13 +42,15 @@ Dokumen ini adalah referensi teknis backend untuk dipakai AI coding assistant (G
 
 | Method | Endpoint | Auth | Body | Catatan |
 |---|---|---|---|---|
-| GET | `/umkm` | Tidak | Query: `?category_id=`, `?search=` | Hanya tampilkan status `approved` |
+| GET | `/umkm` | Tidak | Query: `?category_id=`, `?search=` | Hanya tampilkan status `approved`, termasuk `reviews_avg_rating`, `reviews_count` |
 | GET | `/umkm/pending` | Ya (admin) | - | Daftar UMKM menunggu persetujuan, untuk dashboard admin |
+| GET | `/my-umkm` | Ya | - | UMKM milik user yang login, APAPUN statusnya. Dipakai untuk Dashboard Pemilik UMKM. Response array, untuk MVP biasanya cukup ambil index [0] |
 | GET | `/umkm/{id}` | Tidak | - | Termasuk `category`, `user`, `products` |
 | POST | `/umkm` | Ya | `category_id, business_name, photo_url, description, operating_hours, location_detail, show_contact` | Status otomatis `pending` |
 | PUT | `/umkm/{id}` | Ya (pemilik) | Field apapun di atas, opsional | 403 kalau bukan pemilik |
 | PATCH | `/umkm/{id}/approve` | Ya (admin) | - | 403 kalau bukan admin |
 | PATCH | `/umkm/{id}/reject` | Ya (admin) | - | 403 kalau bukan admin |
+| PATCH | `/umkm/{id}/feature` | Ya (admin) | `is_featured (boolean), featured_until (date, nullable)` | Untuk fitur "Sorotan UMKM/Promosi" di dashboard admin. BEDA dari PUT biasa (yang khusus pemilik), endpoint ini khusus admin mengatur UMKM siapa saja |
 
 ### Product
 
@@ -127,3 +129,4 @@ Event: { id, title, description, event_date, created_at, updated_at }
 4. **Trust dibangun dari rating/ulasan, bukan badge verifikasi.** Jangan tambahkan elemen UI yang menyiratkan "akun terverifikasi" secara resmi.
 5. Field `price` dari API berbentuk **string** (misal `"150000.00"`), perlu `parseFloat()` sebelum diformat sebagai mata uang di UI.
 6. **Alur upload foto adalah 2 langkah**: (1) `POST /uploads` dengan file, dapat `url` baliknya, (2) sertakan `url` itu sebagai `photo_url` saat create/update Product atau UMKM. Field upload di form JANGAN langsung dikirim sebagai bagian dari body Product/UMKM.
+7. **PENTING — `photo_url` dan hasil `url` dari endpoint upload SELALU relatif** (contoh: `/storage/uploads/xyz.jpg`, TANPA domain). Untuk menampilkannya sebagai `<img src>`, WAJIB digabung dengan `BACKEND_ORIGIN` yang diexport dari `frontend/src/api/client.js` (`http://127.0.0.1:8000`, TANPA suffix `/api`). Contoh: `<img src={photo_url ? `${BACKEND_ORIGIN}${photo_url}` : placeholder} />`. Kalau tidak digabung, foto akan gagal tampil (broken image) karena browser mencari gambar di alamat frontend, bukan backend.

@@ -31,6 +31,19 @@ class UmkmProfileController extends Controller
     }
 
     /**
+     * UMKM milik warga yang sedang login, apapun statusnya (pending/approved/rejected).
+     * Dipakai untuk Dashboard Pemilik UMKM.
+     */
+    public function myUmkm(Request $request)
+    {
+        $umkm = UmkmProfile::with('category')
+            ->where('user_id', $request->user()->id)
+            ->get();
+
+        return response()->json($umkm);
+    }
+
+    /**
      * Daftar UMKM berstatus pending, untuk halaman "Persetujuan UMKM" admin.
      */
     public function pending(Request $request)
@@ -177,6 +190,39 @@ class UmkmProfileController extends Controller
 
         return response()->json([
             'message' => 'UMKM berhasil ditolak.',
+            'umkm' => $umkm,
+        ]);
+    }
+
+    /**
+     * Atur status promosi (is_featured) UMKM. Hanya admin.
+     * Beda dari update() biasa karena admin BUKAN pemilik UMKM,
+     * jadi butuh endpoint terpisah dengan pengecekan role, bukan kepemilikan.
+     */
+    public function feature(Request $request, UmkmProfile $umkm)
+    {
+        if ($request->user()->role !== 'admin') {
+            return response()->json([
+                'message' => 'Hanya admin yang boleh mengatur promosi UMKM.',
+            ], 403);
+        }
+
+        $validator = Validator::make($request->all(), [
+            'is_featured' => 'required|boolean',
+            'featured_until' => 'nullable|date',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'message' => 'Data yang dikirim tidak valid.',
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+
+        $umkm->update($validator->validated());
+
+        return response()->json([
+            'message' => 'Status promosi UMKM berhasil diperbarui.',
             'umkm' => $umkm,
         ]);
     }

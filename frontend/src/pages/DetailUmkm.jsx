@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
-import apiClient from '../api/client'
+import apiClient, { BACKEND_ORIGIN } from '../api/client'
 
 // ─── Helper: format angka ke Rupiah ────────────────────────────────────
 function formatRupiah(value) {
@@ -45,7 +45,7 @@ function ProductCard({ product }) {
         <div className="relative aspect-[4/3] w-full bg-gray-200">
           {product.photo_url ? (
             <img
-              src={product.photo_url}
+              src={`${BACKEND_ORIGIN}${product.photo_url}`}
               alt={product.name}
               className="h-full w-full object-cover"
             />
@@ -177,7 +177,7 @@ function DetailUmkm() {
         <div className="aspect-[16/9] w-full bg-gray-200">
           {umkm.photo_url ? (
             <img
-              src={umkm.photo_url}
+              src={`${BACKEND_ORIGIN}${umkm.photo_url}`}
               alt={umkm.business_name}
               className="h-full w-full object-cover"
             />
