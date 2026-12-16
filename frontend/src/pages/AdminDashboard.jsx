@@ -1,12 +1,14 @@
 import { useState, useEffect, useCallback } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'motion/react'
-import { BadgeCheck, CalendarDays, Sparkles, Check, X, Plus, ChevronDown, CalendarX2, Store, CheckCircle2, MapPin } from 'lucide-react'
+import { BadgeCheck, CalendarDays, Sparkles, Check, X, Plus, ChevronDown, CalendarX2, Store, CheckCircle2, MapPin, Users, Search, KeyRound, Copy, UserX } from 'lucide-react'
 import apiClient, { BACKEND_ORIGIN } from '../api/client'
 import { Field, FormError, SubmitButton } from '../components/Form'
 import { TopBar, Switch, BottomSheet, EmptyState, BusinessAvatar, DateBadge } from '../components/DashboardKit'
 import { primaryButtonClass, readApiError } from '../lib/ui'
 import { parseDateOnly, startOfToday } from '../lib/date'
+import { toInternationalPhone } from '../lib/format'
+import WhatsAppIcon from '../components/WhatsAppIcon'
 
 const MAX_FEATURED = 5
 
@@ -532,6 +534,165 @@ function SorotanTab() {
   )
 }
 
+const ROLE_LABELS = { admin: 'Admin', umkm_owner: 'Pemilik UMKM', warga: 'Warga' }
+
+// ═══════════════════════════════════════════════════════════════════════
+// Tab 4: Warga — bantu warga yang lupa password
+// ═══════════════════════════════════════════════════════════════════════
+function ResetPasswordSheet({ resident, onClose }) {
+  const [state, setState] = useState({ status: 'confirm', password: null, error: null })
+  const [isCopied, setIsCopied] = useState(false)
+
+  const handleReset = async () => {
+    setState({ status: 'saving', password: null, error: null })
+    try {
+      const res = await apiClient.post(`/admin/users/${resident.id}/reset-password`)
+      setState({ status: 'done', password: res.data.temporary_password, error: null })
+    } catch (err) {
+      setState({ status: 'confirm', password: null, error: err.response?.data?.message ?? 'Password gagal diatur ulang. Coba lagi.' })
+    }
+  }
+
+  const copyPassword = async () => {
+    try {
+      await navigator.clipboard.writeText(state.password)
+      setIsCopied(true)
+    } catch {
+      setIsCopied(false)
+    }
+  }
+
+  const message = `Halo ${resident.name}, password sementara akun UMKM RW 09 kamu: ${state.password}\n\nSilakan masuk, lalu ganti password lewat menu Akun > Ganti password.`
+
+  return (
+    <BottomSheet title="Atur ulang password" onClose={onClose}>
+      {state.status !== 'done' ? (
+        <div>
+          <p className="text-base text-ink">
+            Buat password sementara untuk <span className="font-semibold">{resident.name}</span> ({resident.phone_whatsapp})?
+          </p>
+          <p className="mt-2 text-sm text-ink-muted">
+            Password lamanya tidak berlaku lagi dan semua HP yang sedang masuk dengan akun ini akan keluar. Pastikan yang meminta memang pemilik akun.
+          </p>
+          {state.error && <p role="alert" className="mt-3 rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-700">{state.error}</p>}
+          <button type="button" onClick={handleReset} disabled={state.status === 'saving'} className={`${primaryButtonClass} mt-5 h-14 w-full`}>
+            <KeyRound className="h-5 w-5" strokeWidth={2.25} aria-hidden="true" />
+            {state.status === 'saving' ? 'Memproses…' : 'Buat password sementara'}
+          </button>
+        </div>
+      ) : (
+        <div>
+          <p className="text-base text-ink">Password sementara untuk {resident.name}:</p>
+          <p className="mt-3 rounded-[1.25rem] bg-mint-100 py-4 text-center font-mono text-3xl font-bold tracking-[0.2em] text-ink select-all">
+            {state.password}
+          </p>
+          <p className="mt-2 text-sm text-ink-muted">Password ini hanya tampil sekali. Kirim ke warganya, lalu minta ia segera menggantinya.</p>
+          <div className="mt-5 grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={copyPassword}
+              className="flex h-12 items-center justify-center gap-1.5 rounded-full bg-white text-base font-semibold text-forest-800 ring-1 ring-mint-300 transition-colors hover:bg-mint-50"
+            >
+              {isCopied ? <Check className="h-5 w-5" aria-hidden="true" /> : <Copy className="h-5 w-5" aria-hidden="true" />}
+              {isCopied ? 'Tersalin' : 'Salin'}
+            </button>
+            <a
+              href={`https://wa.me/${toInternationalPhone(resident.phone_whatsapp)}?text=${encodeURIComponent(message)}`}
+              target="_blank"
+              rel="noreferrer"
+              className="flex h-12 items-center justify-center gap-1.5 rounded-full bg-forest-800 text-base font-semibold text-white transition-colors hover:bg-forest-900"
+            >
+              <WhatsAppIcon className="h-5 w-5 text-white" />
+              Kirim
+            </a>
+          </div>
+        </div>
+      )}
+    </BottomSheet>
+  )
+}
+
+function WargaTab() {
+  const [search, setSearch] = useState('')
+  const [result, setResult] = useState({ query: null, residents: [], error: null })
+  const [selected, setSelected] = useState(null)
+  const query = search.trim()
+  const isLoading = result.query !== query
+
+  // Cari setelah warga berhenti mengetik sebentar
+  useEffect(() => {
+    let isCancelled = false
+    const timer = setTimeout(() => {
+      apiClient
+        .get('/admin/users', { params: query ? { search: query } : {} })
+        .then((res) => !isCancelled && setResult({ query, residents: toList(res), error: null }))
+        .catch(() => !isCancelled && setResult({ query, residents: [], error: 'Daftar warga gagal dimuat.' }))
+    }, 300)
+    return () => {
+      isCancelled = true
+      clearTimeout(timer)
+    }
+  }, [query])
+
+  return (
+    <div>
+      <p className="text-sm text-ink-muted">
+        Warga lupa password? Cari akunnya, buat password sementara, lalu kirim lewat WhatsApp.
+      </p>
+      <label htmlFor="search-warga" className="sr-only">Cari warga</label>
+      <div className="relative mt-3">
+        <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-forest-700" aria-hidden="true" />
+        <input
+          id="search-warga"
+          type="search"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Nama atau nomor WhatsApp"
+          className="h-12 w-full rounded-full bg-mint-100 pl-12 pr-4 text-base text-ink outline-none ring-2 ring-transparent placeholder:text-ink-muted/70 focus:ring-forest-600"
+        />
+      </div>
+
+      <div className="mt-4">
+        {isLoading && <ListSkeleton height="h-16" />}
+        {!isLoading && result.error && <EmptyState Icon={UserX} title={result.error} />}
+        {!isLoading && !result.error && result.residents.length === 0 && (
+          <EmptyState Icon={UserX} title="Tidak ada warga yang cocok" description="Coba ketik sebagian nama atau nomor WhatsApp-nya." />
+        )}
+        {!isLoading && !result.error && result.residents.length > 0 && (
+          <ul className="space-y-2">
+            {result.residents.map((resident) => (
+              <li key={resident.id} className="flex items-center gap-3 rounded-[1.25rem] bg-mint-100/70 p-3">
+                <BusinessAvatar name={resident.name} size="h-11 w-11" textSize="text-base" />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-base font-semibold text-ink">{resident.name}</p>
+                  <p className="text-sm tabular-nums text-ink-muted">
+                    {resident.phone_whatsapp} · {ROLE_LABELS[resident.role] ?? resident.role}
+                  </p>
+                </div>
+                {resident.role !== 'admin' && (
+                  <button
+                    type="button"
+                    onClick={() => setSelected(resident)}
+                    aria-label={`Atur ulang password ${resident.name}`}
+                    className="flex h-11 items-center gap-1.5 rounded-full bg-white px-3.5 text-sm font-semibold text-forest-800 transition-colors hover:bg-mint-50"
+                  >
+                    <KeyRound className="h-4 w-4" strokeWidth={2.25} aria-hidden="true" />
+                    Reset
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <AnimatePresence>
+        {selected && <ResetPasswordSheet resident={selected} onClose={() => setSelected(null)} />}
+      </AnimatePresence>
+    </div>
+  )
+}
+
 // ═══════════════════════════════════════════════════════════════════════
 // Halaman utama Panel Admin
 // ═══════════════════════════════════════════════════════════════════════
@@ -539,6 +700,7 @@ const TABS = [
   { key: 'persetujuan', label: 'Persetujuan', Icon: BadgeCheck },
   { key: 'acara', label: 'Acara', Icon: CalendarDays },
   { key: 'sorotan', label: 'Sorotan', Icon: Sparkles },
+  { key: 'warga', label: 'Warga', Icon: Users },
 ]
 
 function AdminDashboard() {
@@ -581,7 +743,7 @@ function AdminDashboard() {
       <main className="mx-auto max-w-md px-4 pb-12 pt-4">
         <TopBar title="Panel admin" subtitle="Karang Taruna RW 09" />
 
-        <div role="tablist" aria-label="Bagian panel admin" className="mt-6 grid grid-cols-3 gap-1 rounded-full bg-mint-100 p-1.5">
+        <div role="tablist" aria-label="Bagian panel admin" className="mt-6 grid grid-cols-4 gap-1 rounded-[1.5rem] bg-mint-100 p-1.5">
           {TABS.map(({ key, label, Icon }) => {
             const isActive = activeTab === key
             return (
@@ -591,18 +753,18 @@ function AdminDashboard() {
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => setActiveTab(key)}
-                className={`relative flex h-11 items-center justify-center gap-1.5 rounded-full text-sm font-semibold transition-colors ${
+                className={`relative flex h-14 flex-col items-center justify-center gap-0.5 rounded-[1.125rem] text-[0.8125rem] font-semibold transition-colors ${
                   isActive ? 'text-white' : 'text-forest-800 hover:bg-mint-200'
                 }`}
               >
                 {isActive && (
                   <motion.span
                     layoutId="admin-tab"
-                    className="absolute inset-0 rounded-full bg-forest-900"
+                    className="absolute inset-0 rounded-[1.125rem] bg-forest-900"
                     transition={{ type: 'spring', stiffness: 500, damping: 40 }}
                   />
                 )}
-                <Icon className="relative h-4 w-4" strokeWidth={2.25} aria-hidden="true" />
+                <Icon className="relative h-5 w-5" strokeWidth={2.25} aria-hidden="true" />
                 <span className="relative">{label}</span>
               </button>
             )
@@ -613,6 +775,7 @@ function AdminDashboard() {
           {activeTab === 'persetujuan' && <PersetujuanTab />}
           {activeTab === 'acara' && <AcaraTab />}
           {activeTab === 'sorotan' && <SorotanTab />}
+          {activeTab === 'warga' && <WargaTab />}
         </div>
       </main>
     </div>

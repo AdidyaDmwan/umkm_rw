@@ -1,17 +1,17 @@
 import axios from 'axios'
 
+// Alamat backend diatur lewat VITE_BACKEND_URL (lihat .env.example).
+// Tanpa pengaturan, dipakai server lokal untuk pengembangan. BACKEND_ORIGIN juga
+// dipakai menyusun URL gambar, karena photo_url dari API selalu relatif.
+export const BACKEND_ORIGIN = (import.meta.env.VITE_BACKEND_URL ?? 'http://127.0.0.1:8000').replace(/\/+$/, '')
+
 const apiClient = axios.create({
-  baseURL: 'http://127.0.0.1:8000/api',
+  baseURL: `${BACKEND_ORIGIN}/api`,
   headers: {
     Accept: 'application/json',
     'Content-Type': 'application/json',
   },
 })
-
-// Base URL backend TANPA suffix /api, dipakai untuk menyusun URL gambar
-// (photo_url dari API selalu relatif, misal "/storage/uploads/xyz.jpg",
-// perlu digabung dengan ini supaya bisa ditampilkan sebagai <img src>)
-export const BACKEND_ORIGIN = 'http://127.0.0.1:8000'
 
 // Setiap request otomatis menyertakan token (kalau ada), supaya kita
 // tidak perlu tulis ulang logic ini di setiap halaman yang butuh login.

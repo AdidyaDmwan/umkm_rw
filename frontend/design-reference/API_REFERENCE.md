@@ -14,6 +14,7 @@ Dokumen ini adalah referensi teknis backend untuk dipakai AI coding assistant (G
 - Registrasi via `/register` SELALU menghasilkan role `warga`, tidak bisa dipilih
 - Role naik jadi `umkm_owner` otomatis di backend saat warga mendaftarkan UMKM pertama (tidak perlu ditangani di frontend)
 - Role `admin` tidak bisa didaftarkan lewat form, hanya untuk akun Karang Taruna yang sudah di-set manual
+- Alamat backend diatur lewat `VITE_BACKEND_URL` di `frontend/.env` (lihat `frontend/.env.example`). CORS backend hanya menerima alamat yang ada di `FRONTEND_URL`
 - Token login berlaku 30 hari (`SANCTUM_EXPIRATION`, dalam menit). Token kedaluwarsa menghasilkan 401; frontend lalu menghapus token dan warga masuk lagi
 
 ### Privasi data warga
@@ -44,6 +45,14 @@ Dokumen ini adalah referensi teknis backend untuk dipakai AI coding assistant (G
 | POST | `/login` | Tidak | `phone_whatsapp, password` | 200, `{message, user, token}`. Maks 5 percobaan/menit per nomor + IP |
 | POST | `/logout` | Ya | - | 200, `{message}` |
 | GET | `/user` | Ya | - | 200, data user yang login + `favorites_count`, `reviews_count`, `umkm_profiles_count` (ringkasan aktivitas untuk halaman Akun) |
+| PUT | `/user/password` | Ya | `current_password, password, password_confirmation` (min 8) | 200, `{message}`. Sesi di HP lain dicabut. 422 `errors.current_password` bila password lama salah. Maks 5/menit |
+
+### Admin: pemulihan akun warga
+
+| Method | Endpoint | Auth | Body | Catatan |
+|---|---|---|---|---|
+| GET | `/admin/users` | Ya (admin) | Query: `?search=` (nama atau nomor WA) | Maks 20 warga: `id, name, phone_whatsapp, role, created_at` |
+| POST | `/admin/users/{id}/reset-password` | Ya (admin) | - | 200, `{message, temporary_password}` (8 karakter, tampil sekali). Semua sesi warga itu dicabut. 403 untuk akun admin |
 
 ### UMKM Profile
 

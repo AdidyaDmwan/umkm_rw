@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\EventController;
@@ -39,6 +40,11 @@ Route::middleware('auth:sanctum')->group(function () {
             'umkmProfiles',
         ]);
     });
+
+    Route::put('/user/password', [AuthController::class, 'changePassword'])->middleware('throttle:login');
+
+    Route::get('/admin/users', [AdminUserController::class, 'index']);
+    Route::post('/admin/users/{user}/reset-password', [AdminUserController::class, 'resetPassword']);
 
     Route::get('/my-umkm', [UmkmProfileController::class, 'myUmkm']);
     Route::post('/umkm', [UmkmProfileController::class, 'store']);

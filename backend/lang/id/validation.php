@@ -54,6 +54,7 @@ return [
         'business_name' => 'nama usaha',
         'category_id' => 'kategori',
         'comment' => 'komentar',
+        'current_password' => 'password lama',
         'description' => 'deskripsi',
         'event_date' => 'tanggal acara',
         'featured_until' => 'batas promosi',

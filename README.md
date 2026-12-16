@@ -145,10 +145,20 @@ Arah dan aturan desain dicatat di:
 - `frontend/DESIGN.md`: sistem desain "Warung Tetangga" (warna, huruf, bentuk, komponen, aturan)
 
 ### 3.10 Tes Otomatis
-Selain uji manual lewat Postman dan browser, backend punya feature test Pest (10 tes), antara lain:
+Selain uji manual lewat Postman dan browser, backend punya feature test Pest (23 tes), antara lain:
 - katalog produk menyertakan kategori, nomor WhatsApp, dan rating; status favorit benar untuk tamu, warga, dan pemilik
 - profil pengguna menyertakan jumlah favorit, ulasan, dan usaha
 - pesan validasi berbahasa Indonesia
+- keamanan: alamat warga tidak pernah terkirim ke publik, nomor WA disembunyikan sesuai pilihan pemilik, usaha yang belum disetujui tidak bisa dibuka orang lain, batas percobaan login, token kedaluwarsa, pemilik tidak bisa mengulas produknya sendiri
+- pemulihan akun: admin mengatur ulang password warga, warga mengganti password sendiri
+
+### 3.11 Keamanan dan Persiapan Online
+- Data pribadi warga dibatasi: dari pemilik usaha hanya nama dan nomor WA (nomor ikut tersembunyi bila kontak disembunyikan), dari penulis ulasan hanya nama
+- Batas percobaan: login 5/menit per nomor, daftar 10/menit per IP, unggah foto 20/menit per akun
+- Token login berlaku 30 hari dan dibersihkan otomatis setiap hari
+- CORS hanya mengizinkan alamat frontend (`FRONTEND_URL`); di produksi semua tautan memakai https
+- Alamat backend di frontend diatur lewat `VITE_BACKEND_URL`, tidak lagi ditulis langsung di kode
+- Warga lupa password: pengurus membuat password sementara di Panel Admin → tab Warga, mengirimnya lewat WhatsApp, lalu warga menggantinya di Akun → Password
 
 ---
 
@@ -161,6 +171,7 @@ Selain uji manual lewat Postman dan browser, backend punya feature test Pest (10
 - ✅ Development Frontend (semua halaman tersambung ke API)
 - ✅ Uji end-to-end internal dan perbaikannya
 - ✅ Desain ulang antarmuka dengan tema logo UMKM RW 09
+- ✅ Pengamanan data warga dan persiapan teknis untuk online
 
 **Belum dikerjakan:**
 - ⬜ Mengganti data uji coba dengan data usaha asli warga
@@ -194,7 +205,7 @@ npm install
 npm run dev
 ```
 
-Frontend memanggil API di `http://127.0.0.1:8000/api` (diatur di `frontend/src/api/client.js`).
+Frontend memanggil API di `http://127.0.0.1:8000/api`. Untuk alamat lain, salin `frontend/.env.example` menjadi `frontend/.env` lalu ubah `VITE_BACKEND_URL`.
 
 **Akun admin:** pendaftaran selalu menghasilkan role `warga`. Untuk menjadikan seseorang admin, ubah kolom `role` menjadi `admin` langsung di database.
 
@@ -205,3 +216,50 @@ cd backend && php artisan test     # tes Pest
 cd frontend && npm run lint        # ESLint
 cd frontend && npm run build       # build produksi
 ```
+
+---
+
+## 6. Memasang di Server (Online)
+
+Bisa di hosting bersama yang mendukung PHP 8.3+ dan MySQL, atau di VPS. Frontend berupa file statis hasil `npm run build` (folder `frontend/dist`), jadi bisa di hosting mana pun, termasuk yang gratis untuk situs statis.
+
+**1. Backend** — di `backend/.env` server:
+
+```env
+APP_ENV=production
+APP_DEBUG=false                       # WAJIB false: kalau true, pesan error membocorkan isi server
+APP_URL=https://api.domain-anda.id
+FRONTEND_URL=https://domain-anda.id   # hanya alamat ini yang boleh memanggil API
+LOG_LEVEL=warning
+```
+
+Lalu jalankan:
+
+```bash
+composer install --no-dev --optimize-autoloader
+php artisan key:generate              # hanya sekali, saat pertama memasang
+php artisan migrate --force --seed
+php artisan storage:link
+php artisan config:cache && php artisan route:cache
+```
+
+Arahkan domain API ke folder `backend/public`, bukan ke folder `backend`.
+
+**2. Penjadwal** — agar token kedaluwarsa dibersihkan setiap hari, pasang cron:
+
+```
+* * * * * cd /lokasi/backend && php artisan schedule:run >> /dev/null 2>&1
+```
+
+**3. Frontend** — di komputer sendiri, buat `frontend/.env` berisi `VITE_BACKEND_URL=https://api.domain-anda.id`, jalankan `npm run build`, lalu unggah isi `frontend/dist`. Atur hosting agar semua alamat diarahkan ke `index.html` (aplikasi memakai React Router), misalnya di Apache:
+
+```apache
+FallbackResource /index.html
+```
+
+**4. HTTPS** — pasang sertifikat SSL (Let's Encrypt gratis; sebagian besar hosting menyediakannya dengan satu klik). Login dan password warga tidak boleh lewat koneksi tanpa https.
+
+**5. Akun admin pertama** — daftar lewat aplikasi seperti warga biasa, lalu ubah kolom `role` akun itu menjadi `admin` langsung di database.
+
+**6. Cadangan** — ekspor database dan folder `backend/storage/app/public/uploads` (foto) secara berkala.
+

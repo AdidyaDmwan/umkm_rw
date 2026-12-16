@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
+use Laravel\Sanctum\PersonalAccessToken;
 
 class AuthController extends Controller
 {
@@ -89,6 +90,45 @@ class AuthController extends Controller
 
         return response()->json([
             'message' => 'Logout berhasil.',
+        ]);
+    }
+
+    /**
+     * Ganti password sendiri, misalnya setelah menerima password sementara
+     * dari admin. Sesi login di perangkat lain ikut dicabut.
+     */
+    public function changePassword(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'current_password' => 'required|string',
+            'password' => 'required|string|min:8|confirmed',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'message' => 'Data yang dikirim tidak valid.',
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+
+        $user = $request->user();
+
+        if (! Hash::check($request->current_password, $user->password_hash)) {
+            return response()->json([
+                'message' => 'Data yang dikirim tidak valid.',
+                'errors' => ['current_password' => ['Password lama salah.']],
+            ], 422);
+        }
+
+        $user->update(['password_hash' => Hash::make($request->password)]);
+
+        $currentToken = $user->currentAccessToken();
+        $user->tokens()
+            ->when($currentToken instanceof PersonalAccessToken, fn ($tokens) => $tokens->whereKeyNot($currentToken->getKey()))
+            ->delete();
+
+        return response()->json([
+            'message' => 'Password berhasil diganti.',
         ]);
     }
 }

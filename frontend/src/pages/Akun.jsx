@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { motion } from 'motion/react'
-import { MapPin, Store, LayoutDashboard, LogOut, Heart, CalendarDays, Plus, ArrowRight, ImageOff } from 'lucide-react'
+import { MapPin, Store, LayoutDashboard, LogOut, Heart, CalendarDays, Plus, ArrowRight, ImageOff, KeyRound } from 'lucide-react'
 import apiClient, { BACKEND_ORIGIN } from '../api/client'
 import { formatRupiah } from '../lib/format'
 import { parseDateOnly, startOfToday, daysUntilLabel, MONTHS_SHORT } from '../lib/date'
@@ -134,9 +134,10 @@ function ProfileCard({ user, onLogout, isLoggingOut }) {
       </div>
 
       {/* Aksi cepat */}
-      <div className="grid grid-cols-3 divide-x divide-mint-200 border-t border-mint-200 bg-mint-50">
+      <div className="grid grid-cols-4 divide-x divide-mint-200 border-t border-mint-200 bg-mint-50">
         <QuickAction Icon={Heart} label="Favorit" to="/favorit" />
         <QuickAction Icon={CalendarDays} label="Acara" to="/acara" />
+        <QuickAction Icon={KeyRound} label="Password" to="/akun/password" />
         <QuickAction
           Icon={LogOut}
           label={isLoggingOut ? 'Keluar…' : 'Keluar'}
