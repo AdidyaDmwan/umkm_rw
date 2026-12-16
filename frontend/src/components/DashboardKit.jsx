@@ -50,7 +50,7 @@ export function Switch({ checked, onChange, label, disabled = false }) {
 }
 
 /** Kotak pilih foto dengan pratinjau dan tombol hapus. */
-export function PhotoPicker({ id, label, preview, onPick, onClear, aspect = 'aspect-[4/3]', hint = 'JPG, PNG, atau WebP, maks 2 MB' }) {
+export function PhotoPicker({ id, label, preview, onPick, onClear, aspect = 'aspect-[4/3]', hint = 'JPG, PNG, atau WebP. Foto besar dikecilkan otomatis.' }) {
   return (
     <div>
       <span className="block text-sm font-medium text-ink-muted">{label}</span>

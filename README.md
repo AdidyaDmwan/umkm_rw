@@ -168,6 +168,10 @@ Selain uji manual lewat Postman dan browser, backend punya feature test Pest (31
 - Admin bisa **mengubah dan menghapus acara**
 - Admin bisa **menurunkan usaha** yang sudah tampil dengan alasan; pemilik melihat alasannya, memperbaiki, lalu **mengajukan ulang**
 
+### 3.13 Siap Dipakai di HP
+- **Bisa dipasang di layar HP (PWA):** manifest, ikon 192/512 dan ikon *maskable*, serta service worker (`frontend/public/sw.js`). Halaman diambil terbaru dari internet dan memakai salinan terakhir saat sinyal hilang; data API dan foto tidak disimpan di HP. Tombol pasang baru muncul setelah aplikasi online dengan HTTPS
+- **Foto dikecilkan otomatis** di HP sebelum diunggah (sisi terpanjang 1600 px, format WebP atau JPEG), sehingga foto kamera 3–8 MB tidak lagi ditolak batas 2 MB dan unggahan lebih hemat kuota
+
 ---
 
 ## 4. Status Saat Ini
@@ -180,6 +184,8 @@ Selain uji manual lewat Postman dan browser, backend punya feature test Pest (31
 - ✅ Uji end-to-end internal dan perbaikannya
 - ✅ Desain ulang antarmuka dengan tema logo UMKM RW 09
 - ✅ Pengamanan data warga dan persiapan teknis untuk online
+- ✅ Kebijakan privasi, ubah profil, hapus akun, dan moderasi
+- ✅ Bisa dipasang di layar HP (PWA) dan pengecilan foto otomatis
 
 **Belum dikerjakan:**
 - ⬜ Mengganti data uji coba dengan data usaha asli warga

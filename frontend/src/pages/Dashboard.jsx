@@ -16,12 +16,13 @@ import { primaryButtonClass, readApiError } from '../lib/ui'
 import { WarungIllustration } from '../components/NeighbourhoodScene'
 import WhatsAppIcon from '../components/WhatsAppIcon'
 import { formatRupiah, iconForCategory } from '../lib/format'
+import { compressImage } from '../lib/image'
 
 // Unggah foto lebih dulu, lalu kembalikan URL-nya (atau null bila tidak ada foto)
 async function uploadPhoto(file) {
   if (!file) return null
   const formData = new FormData()
-  formData.append('photo', file)
+  formData.append('photo', await compressImage(file))
   const res = await apiClient.post('/uploads', formData, { headers: { 'Content-Type': 'multipart/form-data' } })
   return res.data.url
 }

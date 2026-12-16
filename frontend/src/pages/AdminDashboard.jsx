@@ -599,6 +599,10 @@ function SorotanTab() {
     <div>
       <div className="rounded-[1.5rem] bg-[radial-gradient(120%_140%_at_100%_0%,#28d508_0%,#178507_40%,#0c5205_80%,#083a04_100%)] p-5">
         <p className="text-base font-semibold text-white">Usaha yang disorot tampil di banner Beranda selama 30 hari.</p>
+        <p className="mt-1 flex items-center gap-1.5 text-sm text-white/85">
+          <EyeOff className="h-4 w-4 shrink-0" strokeWidth={2.25} aria-hidden="true" />
+          Untuk menurunkan usaha yang tutup atau melanggar aturan.
+        </p>
         <div className="mt-4 flex items-center gap-3">
           <div className="flex flex-1 gap-1.5" aria-hidden="true">
             {Array.from({ length: MAX_FEATURED }, (_, index) => (
