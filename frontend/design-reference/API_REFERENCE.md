@@ -14,6 +14,13 @@ Dokumen ini adalah referensi teknis backend untuk dipakai AI coding assistant (G
 - Registrasi via `/register` SELALU menghasilkan role `warga`, tidak bisa dipilih
 - Role naik jadi `umkm_owner` otomatis di backend saat warga mendaftarkan UMKM pertama (tidak perlu ditangani di frontend)
 - Role `admin` tidak bisa didaftarkan lewat form, hanya untuk akun Karang Taruna yang sudah di-set manual
+- Token login berlaku 30 hari (`SANCTUM_EXPIRATION`, dalam menit). Token kedaluwarsa menghasilkan 401; frontend lalu menghapus token dan warga masuk lagi
+
+### Privasi data warga
+
+- Di endpoint publik, objek `user` pemilik usaha hanya berisi `id, name, phone_whatsapp`. Alamat, peran, dan tanggal tidak pernah dikirim
+- `phone_whatsapp` pemilik **tidak ikut** bila `show_contact` UMKM-nya `false`
+- Dari penulis ulasan (`reviews[].user`) hanya `id, name`
 
 ## Endpoint Lengkap
 
@@ -27,14 +34,14 @@ Dokumen ini adalah referensi teknis backend untuk dipakai AI coding assistant (G
 
 | Method | Endpoint | Auth | Body | Catatan |
 |---|---|---|---|---|
-| POST | `/uploads` | Ya | `multipart/form-data`, field `photo` (file, max 2MB, jpg/jpeg/png/webp) | Response: `{message, url}`. Panggil ini DULU, baru sertakan `url` hasilnya sebagai `photo_url` di endpoint Product/UMKM |
+| POST | `/uploads` | Ya | `multipart/form-data`, field `photo` (file, max 2MB, jpg/jpeg/png/webp) | Maks 20 unggahan/menit per akun. Response: `{message, url}`. Panggil ini DULU, baru sertakan `url` hasilnya sebagai `photo_url` di endpoint Product/UMKM |
 
 ### Auth (publik & terautentikasi campur)
 
 | Method | Endpoint | Auth | Body | Response Sukses |
 |---|---|---|---|---|
-| POST | `/register` | Tidak | `name, phone_whatsapp, address, password` | 201, `{message, user, token}` |
-| POST | `/login` | Tidak | `phone_whatsapp, password` | 200, `{message, user, token}` |
+| POST | `/register` | Tidak | `name, phone_whatsapp, address, password` | 201, `{message, user, token}`. Maks 10/menit per IP |
+| POST | `/login` | Tidak | `phone_whatsapp, password` | 200, `{message, user, token}`. Maks 5 percobaan/menit per nomor + IP |
 | POST | `/logout` | Ya | - | 200, `{message}` |
 | GET | `/user` | Ya | - | 200, data user yang login + `favorites_count`, `reviews_count`, `umkm_profiles_count` (ringkasan aktivitas untuk halaman Akun) |
 
@@ -45,7 +52,7 @@ Dokumen ini adalah referensi teknis backend untuk dipakai AI coding assistant (G
 | GET | `/umkm` | Tidak | Query: `?category_id=`, `?search=` | Hanya tampilkan status `approved`, termasuk `reviews_avg_rating`, `reviews_count`. `search` mencocokkan nama usaha **atau** nama salah satu produknya |
 | GET | `/umkm/pending` | Ya (admin) | - | Daftar UMKM menunggu persetujuan, untuk dashboard admin |
 | GET | `/my-umkm` | Ya | - | UMKM milik user yang login, APAPUN statusnya. Dipakai untuk Dashboard Pemilik UMKM. Response array, untuk MVP biasanya cukup ambil index [0] |
-| GET | `/umkm/{id}` | Tidak | - | Termasuk `category`, `user`, `products` |
+| GET | `/umkm/{id}` | Tidak | - | Termasuk `category`, `user` (lihat Privasi), `products`. UMKM `pending`/`rejected` hanya untuk pemilik dan admin; selain itu 404 |
 | POST | `/umkm` | Ya | `category_id, business_name, photo_url, description, operating_hours, location_detail, show_contact` | Status otomatis `pending` |
 | PUT | `/umkm/{id}` | Ya (pemilik) | Field apapun di atas, opsional | 403 kalau bukan pemilik |
 | PATCH | `/umkm/{id}/approve` | Ya (admin) | - | 403 kalau bukan admin |
@@ -57,7 +64,7 @@ Dokumen ini adalah referensi teknis backend untuk dipakai AI coding assistant (G
 | Method | Endpoint | Auth | Body | Catatan |
 |---|---|---|---|---|
 | GET | `/products` | Tidak (token opsional) | Query: `?umkm_id=`, `?stock_status=`, `?search=` | Hanya dari UMKM `approved`. Tiap item berisi `umkm_profile.category`, `umkm_profile.user` (hanya `id`, `phone_whatsapp`, untuk tombol WA), `reviews_avg_rating` (string/null), `reviews_count`, dan `is_favorited` (boolean; `true` hanya bila token dikirim dan produk itu difavoritkan pemilik token, tamu selalu `false`) |
-| GET | `/products/{id}` | Tidak | - | Termasuk `umkmProfile.user` (untuk kontak WA) dan `reviews.user` |
+| GET | `/products/{id}` | Tidak | - | Termasuk `umkm_profile.user` (untuk kontak WA), `reviews.user` (nama saja), dan `is_own_product` (true bila yang melihat adalah pemiliknya). Produk dari UMKM yang belum disetujui: 404 kecuali untuk pemilik dan admin |
 | POST | `/umkm/{umkm_id}/products` | Ya (pemilik UMKM) | `name, photo_url, price, stock_status` | |
 | PUT | `/products/{id}` | Ya (pemilik) | Field di atas, opsional | |
 | PATCH | `/products/{id}/stock` | Ya (pemilik) | - (tanpa body) | Toggle available/out otomatis |
@@ -67,7 +74,7 @@ Dokumen ini adalah referensi teknis backend untuk dipakai AI coding assistant (G
 
 | Method | Endpoint | Auth | Body | Catatan |
 |---|---|---|---|---|
-| POST | `/products/{id}/reviews` | Ya | `rating (1-5), comment` | 409 kalau sudah pernah review produk ini |
+| POST | `/products/{id}/reviews` | Ya | `rating (1-5), comment` | 409 kalau sudah pernah review produk ini; 403 kalau produk milik sendiri |
 
 ### Favorite
 
@@ -82,7 +89,7 @@ Dokumen ini adalah referensi teknis backend untuk dipakai AI coding assistant (G
 | Method | Endpoint | Auth | Body | Catatan |
 |---|---|---|---|---|
 | GET | `/events` | Tidak | - | Diurutkan berdasarkan `event_date` |
-| GET | `/events/{id}` | Tidak | - | Termasuk `umkm_profiles` peserta, masing-masing dengan objek `category` |
+| GET | `/events/{id}` | Tidak | - | Termasuk `umkm_profiles` peserta yang berstatus `approved`, masing-masing dengan objek `category` |
 | POST | `/events` | Ya (admin) | `title, description, event_date` | |
 | POST | `/events/{id}/participants` | Ya (admin) | `umkm_id` | 409 kalau UMKM sudah terdaftar |
 | DELETE | `/events/{id}/participants/{umkm_id}` | Ya (admin) | - | |
@@ -121,6 +128,7 @@ Event: { id, title, description, event_date, created_at, updated_at }
 - `401` — belum login / token tidak valid: `{message: "Unauthenticated."}`
 - `403` — sudah login tapi tidak berhak: `{message: "..."}`
 - `409` — konflik data (misal duplikat): `{message: "..."}`
+- `429` — terlalu banyak percobaan (login, daftar, unggah): `{message: "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi."}`
 - `422` — validasi gagal: `{message: "...", errors: {field: [...]}}`. Pesan di `errors` berbahasa Indonesia (`backend/lang/id/validation.php`, `APP_LOCALE=id`), misalnya `"Nomor WhatsApp sudah terdaftar."`
 
 ## Catatan Desain Penting (JANGAN dilanggar saat membangun UI)

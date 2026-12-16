@@ -23,4 +23,19 @@ apiClient.interceptors.request.use((config) => {
   return config
 })
 
+// Token yang sudah kedaluwarsa atau dicabut (401) dihapus, supaya aplikasi
+// kembali ke keadaan "belum masuk" dan warga diminta masuk lagi.
+apiClient.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    // 401 dari /login berarti password salah, bukan token kedaluwarsa
+    const isLoginAttempt = error.config?.url === '/login'
+    if (error.response?.status === 401 && error.config?.headers?.Authorization && !isLoginAttempt) {
+      localStorage.removeItem('token')
+      localStorage.removeItem('user')
+    }
+    return Promise.reject(error)
+  }
+)
+
 export default apiClient

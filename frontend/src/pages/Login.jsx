@@ -30,7 +30,7 @@ function Login() {
       localStorage.setItem('token', response.data.token)
       navigate('/')
     } catch (err) {
-      if (err.response && (err.response.status === 401 || err.response.status === 422)) {
+      if (err.response && (err.response.status === 401 || err.response.status === 422 || err.response.status === 429)) {
         setError(err.response.data.message || 'Terjadi kesalahan. Silakan coba lagi.')
       } else {
         setError('Tidak dapat terhubung ke server. Periksa koneksi internet kamu.')

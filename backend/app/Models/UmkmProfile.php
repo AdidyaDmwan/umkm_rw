@@ -12,6 +12,12 @@ use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 class UmkmProfile extends Model
 {
     /**
+     * Kolom pemilik yang boleh ikut di respons publik. Alamat rumah, peran,
+     * dan data lain pemilik tidak pernah dikirim ke pengunjung.
+     */
+    public const PUBLIC_OWNER_COLUMNS = 'id,name,phone_whatsapp';
+
+    /**
      * Kolom yang boleh diisi lewat mass assignment.
      *
      * @var list<string>
@@ -59,6 +65,31 @@ class UmkmProfile extends Model
             return $this->featured_until === null
                 || $this->featured_until->greaterThanOrEqualTo(today());
         });
+    }
+
+    /**
+     * Sembunyikan nomor WhatsApp pemilik bila ia memilih tidak menampilkan kontak.
+     */
+    public function hidePrivateContact(): static
+    {
+        if (! $this->show_contact && $this->relationLoaded('user') && $this->user) {
+            $this->user->makeHidden('phone_whatsapp');
+        }
+
+        return $this;
+    }
+
+    /**
+     * UMKM yang belum disetujui (pending/ditolak) hanya boleh dilihat
+     * pemiliknya sendiri dan admin.
+     */
+    public function isVisibleTo(?User $viewer): bool
+    {
+        if ($this->status === 'approved') {
+            return true;
+        }
+
+        return $viewer !== null && ($viewer->id === $this->user_id || $viewer->role === 'admin');
     }
 
     /**

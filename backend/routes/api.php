@@ -12,8 +12,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 // Route publik, tidak butuh login untuk diakses
-Route::post('/register', [AuthController::class, 'register']);
-Route::post('/login', [AuthController::class, 'login']);
+Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:register');
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
 
 Route::get('/umkm', [UmkmProfileController::class, 'index']);
 Route::get('/umkm/pending', [UmkmProfileController::class, 'pending'])->middleware('auth:sanctum');
@@ -62,5 +62,5 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/events/{event}/participants', [EventController::class, 'addParticipant']);
     Route::delete('/events/{event}/participants/{umkm}', [EventController::class, 'removeParticipant']);
 
-    Route::post('/uploads', [UploadController::class, 'store']);
+    Route::post('/uploads', [UploadController::class, 'store'])->middleware('throttle:uploads');
 });

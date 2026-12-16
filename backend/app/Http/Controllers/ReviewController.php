@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Validation\ValidationException;
 
 class ReviewController extends Controller
 {
@@ -26,6 +25,12 @@ class ReviewController extends Controller
                 'message' => 'Data yang dikirim tidak valid.',
                 'errors' => $validator->errors(),
             ], 422);
+        }
+
+        if ($product->umkmProfile->user_id === $request->user()->id) {
+            return response()->json([
+                'message' => 'Kamu tidak bisa memberi ulasan untuk produkmu sendiri.',
+            ], 403);
         }
 
         $alreadyReviewed = $product->reviews()

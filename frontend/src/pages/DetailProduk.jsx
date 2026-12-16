@@ -345,6 +345,10 @@ function DetailProduk() {
                 </Link>{' '}
                 dulu untuk memberi ulasan.
               </p>
+            ) : product.is_own_product ? (
+              <p className="rounded-[1.5rem] bg-mint-100/70 px-5 py-4 text-sm text-ink">
+                Ini produkmu sendiri. Ulasan datang dari tetangga yang membelinya.
+              </p>
             ) : hasReviewed ? (
               <p className="rounded-[1.5rem] bg-mint-100/70 px-5 py-4 text-sm font-medium text-forest-800">
                 {reviewSuccess ? 'Terima kasih! Ulasanmu sudah terkirim.' : 'Kamu sudah memberi ulasan untuk produk ini.'}

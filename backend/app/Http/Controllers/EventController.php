@@ -22,7 +22,11 @@ class EventController extends Controller
      */
     public function show(Event $event)
     {
-        $event->load('umkmProfiles.category');
+        // Peserta yang belum/tidak lagi disetujui tidak ditampilkan ke publik
+        $event->load([
+            'umkmProfiles' => fn ($umkmProfiles) => $umkmProfiles->where('status', 'approved'),
+            'umkmProfiles.category',
+        ]);
 
         return response()->json($event);
     }

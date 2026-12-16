@@ -14,7 +14,7 @@ class UmkmProfileController extends Controller
      */
     public function index(Request $request)
     {
-        $query = UmkmProfile::with(['category', 'user'])
+        $query = UmkmProfile::with(['category', 'user:'.UmkmProfile::PUBLIC_OWNER_COLUMNS])
             ->withAvg('reviews', 'rating')
             ->withCount('reviews')
             ->where('status', 'approved');
@@ -33,7 +33,7 @@ class UmkmProfileController extends Controller
             });
         }
 
-        return response()->json($query->get());
+        return response()->json($query->get()->each->hidePrivateContact());
     }
 
     /**
@@ -70,13 +70,17 @@ class UmkmProfileController extends Controller
     /**
      * Detail satu UMKM beserta produk-produknya.
      */
-    public function show(UmkmProfile $umkm)
+    public function show(Request $request, UmkmProfile $umkm)
     {
-        $umkm->load(['category', 'user', 'products']);
+        if (! $umkm->isVisibleTo($request->user('sanctum'))) {
+            return response()->json(['message' => 'UMKM tidak ditemukan.'], 404);
+        }
+
+        $umkm->load(['category', 'user:'.UmkmProfile::PUBLIC_OWNER_COLUMNS, 'products']);
         $umkm->loadAvg('reviews', 'rating');
         $umkm->loadCount('reviews');
 
-        return response()->json($umkm);
+        return response()->json($umkm->hidePrivateContact());
     }
 
     /**

@@ -15,7 +15,7 @@ class ProductController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Product::with(['umkmProfile.category', 'umkmProfile.user:id,phone_whatsapp'])
+        $query = Product::with(['umkmProfile.category', 'umkmProfile.user:'.UmkmProfile::PUBLIC_OWNER_COLUMNS])
             ->withAvg('reviews', 'rating')
             ->withCount('reviews')
             ->whereHas('umkmProfile', function ($q) {
@@ -44,6 +44,7 @@ class ProductController extends Controller
         }
 
         $products = $query->get();
+        $products->each(fn (Product $product) => $product->umkmProfile->hidePrivateContact());
 
         if (! $viewer) {
             $products->each->setAttribute('is_favorited', false);
@@ -55,9 +56,18 @@ class ProductController extends Controller
     /**
      * Detail satu produk beserta review-nya (untuk halaman Detail Produk).
      */
-    public function show(Product $product)
+    public function show(Request $request, Product $product)
     {
-        $product->load(['umkmProfile.user', 'reviews.user']);
+        $viewer = $request->user('sanctum');
+
+        if (! $product->umkmProfile->isVisibleTo($viewer)) {
+            return response()->json(['message' => 'Produk tidak ditemukan.'], 404);
+        }
+
+        // Dari penulis ulasan hanya namanya yang dikirim
+        $product->load(['umkmProfile.user:'.UmkmProfile::PUBLIC_OWNER_COLUMNS, 'reviews.user:id,name']);
+        $product->umkmProfile->hidePrivateContact();
+        $product->setAttribute('is_own_product', $viewer !== null && $viewer->id === $product->umkmProfile->user_id);
 
         return response()->json($product);
     }
