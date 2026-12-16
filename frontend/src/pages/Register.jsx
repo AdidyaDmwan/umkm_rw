@@ -8,6 +8,7 @@ function Register() {
   const [phone, setPhone] = useState('')
   const [address, setAddress] = useState('')
   const [password, setPassword] = useState('')
+  const [acceptPrivacy, setAcceptPrivacy] = useState(false)
   const [error, setError] = useState(null)
   const [fieldErrors, setFieldErrors] = useState({})
   const [isLoading, setIsLoading] = useState(false)
@@ -29,6 +30,10 @@ function Register() {
       errors.password = 'Password wajib diisi.'
     } else if (password.length < 8) {
       errors.password = 'Password minimal 8 karakter.'
+    }
+
+    if (!acceptPrivacy) {
+      errors.accept_privacy = 'Baca dan setujui kebijakan privasi dulu.'
     }
 
     return errors
@@ -54,6 +59,7 @@ function Register() {
         phone_whatsapp: phone.trim(),
         address: address.trim(),
         password: password,
+        accept_privacy: acceptPrivacy,
       })
 
       localStorage.setItem('token', response.data.token)
@@ -144,6 +150,31 @@ function Register() {
           placeholder="Minimal 8 karakter"
           error={fieldErrors.password}
         />
+        <div>
+          <label htmlFor="accept_privacy" className="flex cursor-pointer items-start gap-3 rounded-[1.25rem] bg-mint-100 p-4 text-sm text-ink">
+            <input
+              id="accept_privacy"
+              type="checkbox"
+              checked={acceptPrivacy}
+              onChange={(e) => setAcceptPrivacy(e.target.checked)}
+              aria-invalid={Boolean(fieldErrors.accept_privacy)}
+              aria-describedby={fieldErrors.accept_privacy ? 'accept_privacy-error' : undefined}
+              className="mt-0.5 h-5 w-5 shrink-0 accent-forest-800"
+            />
+            <span>
+              Saya sudah membaca dan menyetujui{' '}
+              <a href="/privasi" target="_blank" rel="noreferrer" className="font-semibold text-forest-800 underline underline-offset-4">
+                kebijakan privasi
+              </a>
+              . Nama dan nomor WA-ku bisa dilihat tetangga bila aku membuka usaha; alamatku tidak.
+            </span>
+          </label>
+          {fieldErrors.accept_privacy && (
+            <p id="accept_privacy-error" className="mt-1.5 text-sm text-red-700">
+              {fieldErrors.accept_privacy}
+            </p>
+          )}
+        </div>
         <AuthError message={error} />
         <AuthSubmit isLoading={isLoading}>Daftar sekarang</AuthSubmit>
       </form>

@@ -9,6 +9,8 @@ import AdminDashboard from './pages/AdminDashboard'
 import Acara from './pages/Acara'
 import Akun from './pages/Akun'
 import GantiPassword from './pages/GantiPassword'
+import UbahProfil from './pages/UbahProfil'
+import Privasi from './pages/Privasi'
 import Favorit from './pages/Favorit'
 import ScrollToTop from './components/ScrollToTop'
 
@@ -28,6 +30,8 @@ function App() {
       <Route path="/acara/:id" element={<Acara />} />
       <Route path="/akun" element={<Akun />} />
       <Route path="/akun/password" element={<GantiPassword />} />
+      <Route path="/akun/profil" element={<UbahProfil />} />
+      <Route path="/privasi" element={<Privasi />} />
       <Route path="/favorit" element={<Favorit />} />
       </Routes>
     </>

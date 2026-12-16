@@ -41,10 +41,12 @@ Dokumen ini adalah referensi teknis backend untuk dipakai AI coding assistant (G
 
 | Method | Endpoint | Auth | Body | Response Sukses |
 |---|---|---|---|---|
-| POST | `/register` | Tidak | `name, phone_whatsapp, address, password` | 201, `{message, user, token}`. Maks 10/menit per IP |
+| POST | `/register` | Tidak | `name, phone_whatsapp, address, password, accept_privacy` (wajib `true`; waktunya dicatat di `privacy_accepted_at`) | 201, `{message, user, token}`. Maks 10/menit per IP |
 | POST | `/login` | Tidak | `phone_whatsapp, password` | 200, `{message, user, token}`. Maks 5 percobaan/menit per nomor + IP |
 | POST | `/logout` | Ya | - | 200, `{message}` |
 | GET | `/user` | Ya | - | 200, data user yang login + `favorites_count`, `reviews_count`, `umkm_profiles_count` (ringkasan aktivitas untuk halaman Akun) |
+| PUT | `/user` | Ya | `name, phone_whatsapp, address` | 200, `{message, user}`. `role` tidak bisa diubah lewat sini |
+| DELETE | `/user` | Ya | `password` | 200, `{message}`. Menghapus akun beserta usaha, produk, foto, ulasan, favorit, dan sesi. 422 `errors.password` bila salah; 403 untuk admin |
 | PUT | `/user/password` | Ya | `current_password, password, password_confirmation` (min 8) | 200, `{message}`. Sesi di HP lain dicabut. 422 `errors.current_password` bila password lama salah. Maks 5/menit |
 
 ### Admin: pemulihan akun warga
@@ -64,8 +66,9 @@ Dokumen ini adalah referensi teknis backend untuk dipakai AI coding assistant (G
 | GET | `/umkm/{id}` | Tidak | - | Termasuk `category`, `user` (lihat Privasi), `products`. UMKM `pending`/`rejected` hanya untuk pemilik dan admin; selain itu 404 |
 | POST | `/umkm` | Ya | `category_id, business_name, photo_url, description, operating_hours, location_detail, show_contact` | Status otomatis `pending` |
 | PUT | `/umkm/{id}` | Ya (pemilik) | Field apapun di atas, opsional | 403 kalau bukan pemilik |
-| PATCH | `/umkm/{id}/approve` | Ya (admin) | - | 403 kalau bukan admin |
-| PATCH | `/umkm/{id}/reject` | Ya (admin) | - | 403 kalau bukan admin |
+| PATCH | `/umkm/{id}/approve` | Ya (admin) | - | 403 kalau bukan admin. Menghapus `status_note` |
+| PATCH | `/umkm/{id}/reject` | Ya (admin) | `reason` (opsional, maks 255) | Menolak pendaftaran atau menurunkan usaha yang sudah tampil. Alasan disimpan di `status_note` dan terlihat pemiliknya lewat `/my-umkm` |
+| PATCH | `/umkm/{id}/resubmit` | Ya (pemilik) | - | Usaha `rejected` kembali `pending`. 409 bila statusnya bukan `rejected` |
 | PATCH | `/umkm/{id}/feature` | Ya (admin) | `is_featured (boolean), featured_until (date, nullable)` | Untuk fitur "Sorotan UMKM/Promosi" di dashboard admin. BEDA dari PUT biasa (yang khusus pemilik), endpoint ini khusus admin mengatur UMKM siapa saja |
 
 ### Product
@@ -73,7 +76,7 @@ Dokumen ini adalah referensi teknis backend untuk dipakai AI coding assistant (G
 | Method | Endpoint | Auth | Body | Catatan |
 |---|---|---|---|---|
 | GET | `/products` | Tidak (token opsional) | Query: `?umkm_id=`, `?stock_status=`, `?search=` | Hanya dari UMKM `approved`. Tiap item berisi `umkm_profile.category`, `umkm_profile.user` (hanya `id`, `phone_whatsapp`, untuk tombol WA), `reviews_avg_rating` (string/null), `reviews_count`, dan `is_favorited` (boolean; `true` hanya bila token dikirim dan produk itu difavoritkan pemilik token, tamu selalu `false`) |
-| GET | `/products/{id}` | Tidak | - | Termasuk `umkm_profile.user` (untuk kontak WA), `reviews.user` (nama saja), dan `is_own_product` (true bila yang melihat adalah pemiliknya). Produk dari UMKM yang belum disetujui: 404 kecuali untuk pemilik dan admin |
+| GET | `/products/{id}` | Tidak | - | Termasuk `umkm_profile.user` (untuk kontak WA), `reviews.user` (nama saja; tiap ulasan punya `can_delete` dan `is_mine`), dan `is_own_product` (true bila yang melihat adalah pemiliknya). Produk dari UMKM yang belum disetujui: 404 kecuali untuk pemilik dan admin |
 | POST | `/umkm/{umkm_id}/products` | Ya (pemilik UMKM) | `name, photo_url, price, stock_status` | |
 | PUT | `/products/{id}` | Ya (pemilik) | Field di atas, opsional | |
 | PATCH | `/products/{id}/stock` | Ya (pemilik) | - (tanpa body) | Toggle available/out otomatis |
@@ -84,6 +87,7 @@ Dokumen ini adalah referensi teknis backend untuk dipakai AI coding assistant (G
 | Method | Endpoint | Auth | Body | Catatan |
 |---|---|---|---|---|
 | POST | `/products/{id}/reviews` | Ya | `rating (1-5), comment` | 409 kalau sudah pernah review produk ini; 403 kalau produk milik sendiri |
+| DELETE | `/reviews/{id}` | Ya (penulis atau admin) | - | 403 untuk orang lain |
 
 ### Favorite
 
@@ -100,6 +104,8 @@ Dokumen ini adalah referensi teknis backend untuk dipakai AI coding assistant (G
 | GET | `/events` | Tidak | - | Diurutkan berdasarkan `event_date` |
 | GET | `/events/{id}` | Tidak | - | Termasuk `umkm_profiles` peserta yang berstatus `approved`, masing-masing dengan objek `category` |
 | POST | `/events` | Ya (admin) | `title, description, event_date` | |
+| PUT | `/events/{id}` | Ya (admin) | Field di atas, opsional | |
+| DELETE | `/events/{id}` | Ya (admin) | - | Daftar pesertanya ikut terhapus |
 | POST | `/events/{id}/participants` | Ya (admin) | `umkm_id` | 409 kalau UMKM sudah terdaftar |
 | DELETE | `/events/{id}/participants/{umkm_id}` | Ya (admin) | - | |
 

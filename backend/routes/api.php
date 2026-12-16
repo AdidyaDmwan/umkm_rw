@@ -41,6 +41,8 @@ Route::middleware('auth:sanctum')->group(function () {
         ]);
     });
 
+    Route::put('/user', [AuthController::class, 'updateProfile']);
+    Route::delete('/user', [AuthController::class, 'destroyAccount'])->middleware('throttle:login');
     Route::put('/user/password', [AuthController::class, 'changePassword'])->middleware('throttle:login');
 
     Route::get('/admin/users', [AdminUserController::class, 'index']);
@@ -51,6 +53,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/umkm/{umkm}', [UmkmProfileController::class, 'update']);
     Route::patch('/umkm/{umkm}/approve', [UmkmProfileController::class, 'approve']);
     Route::patch('/umkm/{umkm}/reject', [UmkmProfileController::class, 'reject']);
+    Route::patch('/umkm/{umkm}/resubmit', [UmkmProfileController::class, 'resubmit']);
     Route::patch('/umkm/{umkm}/feature', [UmkmProfileController::class, 'feature']);
 
     Route::post('/umkm/{umkm}/products', [ProductController::class, 'store']);
@@ -59,12 +62,15 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/products/{product}', [ProductController::class, 'destroy']);
 
     Route::post('/products/{product}/reviews', [ReviewController::class, 'store']);
+    Route::delete('/reviews/{review}', [ReviewController::class, 'destroy']);
 
     Route::post('/products/{product}/favorite', [FavoriteController::class, 'store']);
     Route::delete('/products/{product}/favorite', [FavoriteController::class, 'destroy']);
     Route::get('/my-favorites', [FavoriteController::class, 'myFavorites']);
 
     Route::post('/events', [EventController::class, 'store']);
+    Route::put('/events/{event}', [EventController::class, 'update']);
+    Route::delete('/events/{event}', [EventController::class, 'destroy']);
     Route::post('/events/{event}/participants', [EventController::class, 'addParticipant']);
     Route::delete('/events/{event}/participants/{umkm}', [EventController::class, 'removeParticipant']);
 

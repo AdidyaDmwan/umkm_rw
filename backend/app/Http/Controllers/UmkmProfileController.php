@@ -177,7 +177,7 @@ class UmkmProfileController extends Controller
             ], 403);
         }
 
-        $umkm->update(['status' => 'approved']);
+        $umkm->update(['status' => 'approved', 'status_note' => null]);
 
         return response()->json([
             'message' => 'UMKM berhasil disetujui.',
@@ -186,7 +186,9 @@ class UmkmProfileController extends Controller
     }
 
     /**
-     * Tolak pendaftaran UMKM (FR-02). Hanya admin.
+     * Tolak pendaftaran UMKM (FR-02), atau turunkan usaha yang sudah tampil
+     * (misalnya sudah tutup atau melanggar aturan). Hanya admin.
+     * Alasan opsional disimpan di status_note dan ditampilkan ke pemiliknya.
      */
     public function reject(Request $request, UmkmProfile $umkm)
     {
@@ -196,10 +198,47 @@ class UmkmProfileController extends Controller
             ], 403);
         }
 
-        $umkm->update(['status' => 'rejected']);
+        $validator = Validator::make($request->all(), [
+            'reason' => 'nullable|string|max:255',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'message' => 'Data yang dikirim tidak valid.',
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+
+        $umkm->update(['status' => 'rejected', 'status_note' => $request->input('reason')]);
 
         return response()->json([
             'message' => 'UMKM berhasil ditolak.',
+            'umkm' => $umkm,
+        ]);
+    }
+
+    /**
+     * Pemilik mengajukan ulang usaha yang ditolak atau diturunkan, setelah
+     * memperbaikinya. Usaha kembali menunggu persetujuan pengurus.
+     */
+    public function resubmit(Request $request, UmkmProfile $umkm)
+    {
+        if ($umkm->user_id !== $request->user()->id) {
+            return response()->json([
+                'message' => 'Kamu tidak punya izin mengajukan ulang UMKM ini.',
+            ], 403);
+        }
+
+        if ($umkm->status !== 'rejected') {
+            return response()->json([
+                'message' => 'Hanya usaha yang ditolak yang bisa diajukan ulang.',
+            ], 409);
+        }
+
+        $umkm->update(['status' => 'pending']);
+
+        return response()->json([
+            'message' => 'Usaha diajukan ulang dan menunggu persetujuan.',
             'umkm' => $umkm,
         ]);
     }

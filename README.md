@@ -145,12 +145,13 @@ Arah dan aturan desain dicatat di:
 - `frontend/DESIGN.md`: sistem desain "Warung Tetangga" (warna, huruf, bentuk, komponen, aturan)
 
 ### 3.10 Tes Otomatis
-Selain uji manual lewat Postman dan browser, backend punya feature test Pest (23 tes), antara lain:
+Selain uji manual lewat Postman dan browser, backend punya feature test Pest (31 tes), antara lain:
 - katalog produk menyertakan kategori, nomor WhatsApp, dan rating; status favorit benar untuk tamu, warga, dan pemilik
 - profil pengguna menyertakan jumlah favorit, ulasan, dan usaha
 - pesan validasi berbahasa Indonesia
 - keamanan: alamat warga tidak pernah terkirim ke publik, nomor WA disembunyikan sesuai pilihan pemilik, usaha yang belum disetujui tidak bisa dibuka orang lain, batas percobaan login, token kedaluwarsa, pemilik tidak bisa mengulas produknya sendiri
 - pemulihan akun: admin mengatur ulang password warga, warga mengganti password sendiri
+- akun dan moderasi: persetujuan privasi saat daftar, ubah profil, hapus akun beserta datanya, hapus ulasan, ubah/hapus acara, menurunkan dan mengajukan ulang usaha
 
 ### 3.11 Keamanan dan Persiapan Online
 - Data pribadi warga dibatasi: dari pemilik usaha hanya nama dan nomor WA (nomor ikut tersembunyi bila kontak disembunyikan), dari penulis ulasan hanya nama
@@ -159,6 +160,13 @@ Selain uji manual lewat Postman dan browser, backend punya feature test Pest (23
 - CORS hanya mengizinkan alamat frontend (`FRONTEND_URL`); di produksi semua tautan memakai https
 - Alamat backend di frontend diatur lewat `VITE_BACKEND_URL`, tidak lagi ditulis langsung di kode
 - Warga lupa password: pengurus membuat password sementara di Panel Admin → tab Warga, mengirimnya lewat WhatsApp, lalu warga menggantinya di Akun → Password
+
+### 3.12 Privasi, Akun, dan Moderasi
+- Halaman **Kebijakan privasi** (`/privasi`) dalam bahasa sehari-hari; pendaftaran wajib menyetujuinya dan waktunya dicatat
+- Warga bisa **mengubah profil** dan **menghapus akun** (usaha, produk, foto, ulasan, dan favorit ikut terhapus)
+- Penulis ulasan dan admin bisa **menghapus ulasan**
+- Admin bisa **mengubah dan menghapus acara**
+- Admin bisa **menurunkan usaha** yang sudah tampil dengan alasan; pemilik melihat alasannya, memperbaiki, lalu **mengajukan ulang**
 
 ---
 

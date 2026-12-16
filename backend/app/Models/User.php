@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -10,8 +11,8 @@ use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
 {
-    /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, HasApiTokens;
+    /** @use HasFactory<UserFactory> */
+    use HasApiTokens, HasFactory;
 
     /**
      * Kolom yang boleh diisi lewat mass assignment (create/update massal).
@@ -24,6 +25,7 @@ class User extends Authenticatable
         'address',
         'role',
         'password_hash',
+        'privacy_accepted_at',
     ];
 
     /**
@@ -34,6 +36,16 @@ class User extends Authenticatable
     protected $hidden = [
         'password_hash',
     ];
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'privacy_accepted_at' => 'datetime',
+        ];
+    }
 
     /**
      * Laravel secara default mencari kolom 'password' untuk autentikasi.

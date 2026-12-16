@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'motion/react'
-import { BadgeCheck, CalendarDays, Sparkles, Check, X, Plus, ChevronDown, CalendarX2, Store, CheckCircle2, MapPin, Users, Search, KeyRound, Copy, UserX } from 'lucide-react'
+import { BadgeCheck, CalendarDays, Check, X, Plus, ChevronDown, CalendarX2, Store, CheckCircle2, MapPin, Users, Search, KeyRound, Copy, UserX, Pencil, Trash2, EyeOff } from 'lucide-react'
 import apiClient, { BACKEND_ORIGIN } from '../api/client'
 import { Field, FormError, SubmitButton } from '../components/Form'
 import { TopBar, Switch, BottomSheet, EmptyState, BusinessAvatar, DateBadge } from '../components/DashboardKit'
@@ -265,9 +265,15 @@ function PesertaAcara({ eventId }) {
   )
 }
 
-function NewEventSheet({ onClose, onSuccess }) {
-  const [form, setForm] = useState({ title: '', description: '', event_date: '' })
+function EventSheet({ event, onClose, onSuccess }) {
+  const isEditing = Boolean(event)
+  const [form, setForm] = useState({
+    title: event?.title ?? '',
+    description: event?.description ?? '',
+    event_date: event?.event_date?.slice(0, 10) ?? '',
+  })
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [isConfirmingDelete, setIsConfirmingDelete] = useState(false)
   const [error, setError] = useState({ message: null, fields: {} })
   const update = (key) => (e) => setForm((current) => ({ ...current, [key]: e.target.value }))
 
@@ -275,12 +281,10 @@ function NewEventSheet({ onClose, onSuccess }) {
     e.preventDefault()
     setError({ message: null, fields: {} })
     setIsSubmitting(true)
+    const payload = { title: form.title.trim(), description: form.description.trim(), event_date: form.event_date }
     try {
-      await apiClient.post('/events', {
-        title: form.title.trim(),
-        description: form.description.trim(),
-        event_date: form.event_date,
-      })
+      if (isEditing) await apiClient.put(`/events/${event.id}`, payload)
+      else await apiClient.post('/events', payload)
       onSuccess()
     } catch (err) {
       setError(readApiError(err, 'Acara gagal disimpan. Coba lagi.'))
@@ -288,8 +292,20 @@ function NewEventSheet({ onClose, onSuccess }) {
     }
   }
 
+  const handleDelete = async () => {
+    setIsSubmitting(true)
+    try {
+      await apiClient.delete(`/events/${event.id}`)
+      onSuccess()
+    } catch (err) {
+      setError(readApiError(err, 'Acara gagal dihapus. Coba lagi.'))
+      setIsSubmitting(false)
+      setIsConfirmingDelete(false)
+    }
+  }
+
   return (
-    <BottomSheet title="Buat acara" onClose={onClose}>
+    <BottomSheet title={isEditing ? 'Ubah acara' : 'Buat acara'} onClose={onClose}>
       <form onSubmit={handleSubmit} className="space-y-5" noValidate>
         <Field
           id="event-title"
@@ -313,6 +329,41 @@ function NewEventSheet({ onClose, onSuccess }) {
         <FormError message={error.message} />
         <SubmitButton isLoading={isSubmitting}>Simpan acara</SubmitButton>
       </form>
+      {isEditing && (
+        <div className="mt-6 border-t border-mint-200 pt-5">
+          {isConfirmingDelete ? (
+            <div>
+              <p className="text-base text-ink">Hapus acara ini beserta daftar pesertanya? Tidak bisa dibatalkan.</p>
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setIsConfirmingDelete(false)}
+                  className="h-12 rounded-full text-base font-semibold text-forest-800 ring-1 ring-mint-300 transition-colors hover:bg-mint-50"
+                >
+                  Batal
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDelete}
+                  disabled={isSubmitting}
+                  className="h-12 rounded-full bg-red-700 text-base font-semibold text-white transition-colors hover:bg-red-800 disabled:opacity-70"
+                >
+                  {isSubmitting ? 'Menghapus…' : 'Ya, hapus'}
+                </button>
+              </div>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setIsConfirmingDelete(true)}
+              className="flex h-12 items-center gap-2 rounded-full px-4 text-base font-semibold text-red-700 ring-1 ring-red-200 transition-colors hover:bg-red-50"
+            >
+              <Trash2 className="h-5 w-5" strokeWidth={2.25} aria-hidden="true" />
+              Hapus acara
+            </button>
+          )}
+        </div>
+      )}
     </BottomSheet>
   )
 }
@@ -324,6 +375,7 @@ function AcaraTab() {
   const [refreshCount, setRefreshCount] = useState(0)
   const [result, setResult] = useState({ key: -1, events: [], error: null })
   const [isCreating, setIsCreating] = useState(false)
+  const [editingEvent, setEditingEvent] = useState(null)
   const [openEventId, setOpenEventId] = useState(null)
   const isLoading = result.key !== refreshCount
 
@@ -377,15 +429,25 @@ function AcaraTab() {
                     {event.description && <p className="mt-1.5 line-clamp-2 text-sm text-ink">{event.description}</p>}
                   </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setOpenEventId(isOpen ? null : event.id)}
-                  aria-expanded={isOpen}
-                  className="mt-3 flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-white text-sm font-semibold text-forest-800 transition-colors hover:bg-mint-50"
-                >
-                  {isOpen ? 'Tutup peserta' : 'Kelola peserta'}
-                  <ChevronDown className={`h-4 w-4 transition-transform ${isOpen ? 'rotate-180' : ''}`} strokeWidth={2.25} aria-hidden="true" />
-                </button>
+                <div className="mt-3 flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setOpenEventId(isOpen ? null : event.id)}
+                    aria-expanded={isOpen}
+                    className="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-full bg-white text-sm font-semibold text-forest-800 transition-colors hover:bg-mint-50"
+                  >
+                    {isOpen ? 'Tutup peserta' : 'Kelola peserta'}
+                    <ChevronDown className={`h-4 w-4 transition-transform ${isOpen ? 'rotate-180' : ''}`} strokeWidth={2.25} aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setEditingEvent(event)}
+                    className="flex h-11 items-center gap-1.5 rounded-full bg-white px-4 text-sm font-semibold text-forest-800 transition-colors hover:bg-mint-50"
+                  >
+                    <Pencil className="h-4 w-4" strokeWidth={2.25} aria-hidden="true" />
+                    Ubah
+                  </button>
+                </div>
                 <AnimatePresence initial={false}>
                   {isOpen && (
                     <motion.div
@@ -406,11 +468,18 @@ function AcaraTab() {
       )}
 
       <AnimatePresence>
-        {isCreating && (
-          <NewEventSheet
-            onClose={() => setIsCreating(false)}
+        {(isCreating || editingEvent) && (
+          <EventSheet
+            key={editingEvent?.id ?? 'new'}
+            event={editingEvent}
+            onClose={() => {
+              setIsCreating(false)
+              setEditingEvent(null)
+            }}
             onSuccess={() => {
               setIsCreating(false)
+              setEditingEvent(null)
+              setOpenEventId(null)
               setRefreshCount((count) => count + 1)
             }}
           />
@@ -420,13 +489,66 @@ function AcaraTab() {
   )
 }
 
+/** Turunkan usaha yang sudah tampil, dengan alasan yang dibaca pemiliknya. */
+function TakedownSheet({ umkm, onClose, onSuccess }) {
+  const [reason, setReason] = useState('')
+  const [isSaving, setIsSaving] = useState(false)
+  const [error, setError] = useState(null)
+
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    setIsSaving(true)
+    setError(null)
+    try {
+      await apiClient.patch(`/umkm/${umkm.id}/reject`, { reason: reason.trim() || null })
+      onSuccess()
+    } catch (err) {
+      setError(readApiError(err, 'Usaha gagal diturunkan. Coba lagi.').message ?? 'Alasan terlalu panjang.')
+      setIsSaving(false)
+    }
+  }
+
+  return (
+    <BottomSheet title="Turunkan usaha" onClose={onClose}>
+      <form onSubmit={handleSubmit} noValidate>
+        <p className="text-base text-ink">
+          <span className="font-semibold">{umkm.business_name}</span> tidak akan tampil lagi di aplikasi. Pemiliknya melihat alasanmu di halaman usahanya. Setelah ia
+          memperbaiki dan mengajukan ulang, usahanya muncul lagi di tab Persetujuan.
+        </p>
+        <div className="mt-5">
+          <Field
+            id="takedown-reason"
+            label="Alasan (opsional)"
+            multiline
+            rows={3}
+            maxLength={255}
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+            placeholder="Contoh: Usaha sudah tutup, atau foto produk tidak sesuai."
+          />
+        </div>
+        {error && <p role="alert" className="mt-3 rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
+        <button
+          type="submit"
+          disabled={isSaving}
+          className="mt-5 flex h-14 w-full items-center justify-center gap-2 rounded-full bg-red-700 text-base font-semibold text-white transition-colors hover:bg-red-800 disabled:opacity-70"
+        >
+          <EyeOff className="h-5 w-5" strokeWidth={2.25} aria-hidden="true" />
+          {isSaving ? 'Memproses…' : 'Turunkan usaha'}
+        </button>
+      </form>
+    </BottomSheet>
+  )
+}
+
 // ═══════════════════════════════════════════════════════════════════════
-// Tab 3: Sorotan UMKM (tampil di banner Beranda)
+// Tab 3: Usaha yang tampil: sorotan di Beranda, dan menurunkan usaha
 // ═══════════════════════════════════════════════════════════════════════
 function SorotanTab() {
   const [state, setState] = useState({ isLoaded: false, umkmList: [] })
   const [savingIds, setSavingIds] = useState([])
   const [limitMessage, setLimitMessage] = useState(null)
+  const [takedownTarget, setTakedownTarget] = useState(null)
 
   useEffect(() => {
     let isCancelled = false
@@ -525,11 +647,32 @@ function SorotanTab() {
                   disabled={savingIds.includes(umkm.id)}
                   label={`Sorot ${umkm.business_name}`}
                 />
+                <button
+                  type="button"
+                  onClick={() => setTakedownTarget(umkm)}
+                  aria-label={`Turunkan ${umkm.business_name}`}
+                  className="-mr-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-red-700 transition-colors hover:bg-red-50"
+                >
+                  <EyeOff className="h-5 w-5" strokeWidth={2.25} aria-hidden="true" />
+                </button>
               </li>
             ))}
           </ul>
         )}
       </div>
+
+      <AnimatePresence>
+        {takedownTarget && (
+          <TakedownSheet
+            umkm={takedownTarget}
+            onClose={() => setTakedownTarget(null)}
+            onSuccess={() => {
+              setState((current) => ({ ...current, umkmList: current.umkmList.filter((item) => item.id !== takedownTarget.id) }))
+              setTakedownTarget(null)
+            }}
+          />
+        )}
+      </AnimatePresence>
     </div>
   )
 }
@@ -699,7 +842,7 @@ function WargaTab() {
 const TABS = [
   { key: 'persetujuan', label: 'Persetujuan', Icon: BadgeCheck },
   { key: 'acara', label: 'Acara', Icon: CalendarDays },
-  { key: 'sorotan', label: 'Sorotan', Icon: Sparkles },
+  { key: 'sorotan', label: 'Usaha', Icon: Store },
   { key: 'warga', label: 'Warga', Icon: Users },
 ]
 

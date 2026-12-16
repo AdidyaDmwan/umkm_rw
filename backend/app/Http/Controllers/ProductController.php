@@ -67,6 +67,8 @@ class ProductController extends Controller
         // Dari penulis ulasan hanya namanya yang dikirim
         $product->load(['umkmProfile.user:'.UmkmProfile::PUBLIC_OWNER_COLUMNS, 'reviews.user:id,name']);
         $product->umkmProfile->hidePrivateContact();
+        $product->reviews->each(fn ($review) => $review->setAttribute('can_delete', $review->isDeletableBy($viewer))
+            ->setAttribute('is_mine', $viewer !== null && $viewer->id === $review->user_id));
         $product->setAttribute('is_own_product', $viewer !== null && $viewer->id === $product->umkmProfile->user_id);
 
         return response()->json($product);

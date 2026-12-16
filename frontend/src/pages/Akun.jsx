@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { motion } from 'motion/react'
-import { MapPin, Store, LayoutDashboard, LogOut, Heart, CalendarDays, Plus, ArrowRight, ImageOff, KeyRound } from 'lucide-react'
+import { MapPin, Store, LayoutDashboard, LogOut, Heart, CalendarDays, Plus, ArrowRight, ImageOff, KeyRound, Pencil } from 'lucide-react'
 import apiClient, { BACKEND_ORIGIN } from '../api/client'
 import { formatRupiah } from '../lib/format'
 import { parseDateOnly, startOfToday, daysUntilLabel, MONTHS_SHORT } from '../lib/date'
@@ -115,7 +115,16 @@ function ProfileCard({ user, onLogout, isLoggingOut }) {
 
       {/* Nama & keterangan */}
       <div className="px-5 pb-5 pt-3">
-        <h2 className="text-2xl font-bold leading-tight text-ink">{user.name}</h2>
+        <div className="flex items-start justify-between gap-3">
+          <h2 className="text-2xl font-bold leading-tight text-ink">{user.name}</h2>
+          <Link
+            to="/akun/profil"
+            className="-mr-2 -mt-1 flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-forest-800 transition-colors hover:bg-mint-100"
+          >
+            <Pencil className="h-4 w-4" strokeWidth={2.25} aria-hidden="true" />
+            Ubah
+          </Link>
+        </div>
         <p className="mt-2 flex items-start gap-1.5 text-base text-ink-muted">
           <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-forest-700" strokeWidth={2} aria-hidden="true" />
           {user.address || 'Alamat belum diisi'}
@@ -347,7 +356,12 @@ function Akun() {
           </div>
         )}
 
-        <p className="mt-8 text-center text-xs text-ink-muted">UMKM RW 09 · v1.0</p>
+        <p className="mt-8 text-center text-xs text-ink-muted">
+          UMKM RW 09 · v1.0 ·{' '}
+          <Link to="/privasi" className="inline-block py-2 font-semibold text-forest-800 underline underline-offset-4">
+            Kebijakan privasi
+          </Link>
+        </p>
       </main>
 
       <BottomNav />

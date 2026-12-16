@@ -483,7 +483,19 @@ function RegistrationForm({ onSuccess }) {
 // ═══════════════════════════════════════════════════════════════════════
 // Status menunggu / ditolak
 // ═══════════════════════════════════════════════════════════════════════
-function StatusView({ umkm, isRejected }) {
+function StatusView({ umkm, isRejected, onResubmitted }) {
+  const [resubmit, setResubmit] = useState({ isSaving: false, error: null })
+
+  const handleResubmit = async () => {
+    setResubmit({ isSaving: true, error: null })
+    try {
+      await apiClient.patch(`/umkm/${umkm.id}/resubmit`)
+      onResubmitted()
+    } catch (err) {
+      setResubmit({ isSaving: false, error: readApiError(err, 'Gagal mengajukan ulang. Coba lagi.').message })
+    }
+  }
+
   return (
     <div className="min-h-screen bg-white">
       <main className={pageClass}>
@@ -513,16 +525,34 @@ function StatusView({ umkm, isRejected }) {
             </h2>
             <p className="mx-auto mt-2 max-w-xs text-base text-ink-muted">
               {isRejected
-                ? 'Hubungi pengurus Karang Taruna untuk tahu alasannya dan cara memperbaikinya.'
+                ? 'Usahamu sedang tidak ditampilkan. Perbaiki sesuai catatan pengurus, lalu ajukan ulang.'
                 : 'Pengurus Karang Taruna akan menyetujuinya. Setelah itu kamu bisa menambah produk di sini.'}
             </p>
+            {isRejected && (
+              <div className="mx-auto mt-4 max-w-xs rounded-[1.25rem] bg-white px-4 py-3 text-left">
+                <p className="text-sm font-semibold text-ink">Catatan pengurus</p>
+                <p className="mt-0.5 text-base text-ink">{umkm.status_note || 'Tidak ada catatan. Tanyakan langsung ke pengurus Karang Taruna.'}</p>
+              </div>
+            )}
           </div>
           <WarungIllustration className={`mt-4 w-full ${isRejected ? 'opacity-50 grayscale' : ''}`} />
         </motion.section>
 
-        <Link to="/" className={`${primaryButtonClass} mt-6 w-full`}>
-          Kembali ke Beranda
-        </Link>
+        {isRejected ? (
+          <>
+            {resubmit.error && <p role="alert" className="mt-6 rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-700">{resubmit.error}</p>}
+            <button type="button" onClick={handleResubmit} disabled={resubmit.isSaving} className={`${primaryButtonClass} mt-6 w-full`}>
+              {resubmit.isSaving ? 'Mengajukan…' : 'Sudah diperbaiki, ajukan ulang'}
+            </button>
+            <Link to="/" className="mt-3 flex h-12 w-full items-center justify-center rounded-full text-base font-semibold text-forest-800 transition-colors hover:bg-mint-50">
+              Kembali ke Beranda
+            </Link>
+          </>
+        ) : (
+          <Link to="/" className={`${primaryButtonClass} mt-6 w-full`}>
+            Kembali ke Beranda
+          </Link>
+        )}
       </main>
     </div>
   )
@@ -575,7 +605,7 @@ function Dashboard() {
   const { umkm } = result
   if (!umkm) return <RegistrationForm onSuccess={() => setRefreshCount((count) => count + 1)} />
   if (umkm.status === 'pending') return <StatusView umkm={umkm} />
-  if (umkm.status === 'rejected') return <StatusView umkm={umkm} isRejected />
+  if (umkm.status === 'rejected') return <StatusView umkm={umkm} isRejected onResubmitted={() => setRefreshCount((count) => count + 1)} />
   return <ApprovedDashboard umkm={umkm} />
 }
 

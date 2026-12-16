@@ -27,6 +27,7 @@ class UmkmProfile extends Model
         'category_id',
         'business_name',
         'photo_url',
+        'status_note',
         'description',
         'operating_hours',
         'location_detail',

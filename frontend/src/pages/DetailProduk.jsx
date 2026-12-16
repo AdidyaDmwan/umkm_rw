@@ -1,7 +1,7 @@
 import { useState, useEffect, createElement } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
 import { motion } from 'motion/react'
-import { Heart, Star, ImageOff, Banknote, MapPin, ChevronRight, MessageSquareText, PackageX } from 'lucide-react'
+import { Heart, Star, ImageOff, Banknote, MapPin, ChevronRight, MessageSquareText, PackageX, Trash2 } from 'lucide-react'
 import apiClient, { BACKEND_ORIGIN } from '../api/client'
 import DetailHeader from '../components/DetailHeader'
 import WhatsAppIcon from '../components/WhatsAppIcon'
@@ -55,8 +55,19 @@ function StarInput({ value, onChange }) {
   )
 }
 
-function ReviewItem({ review }) {
+function ReviewItem({ review, onDeleted }) {
   const initial = review.user?.name ? review.user.name.charAt(0).toUpperCase() : '?'
+  const [deleteState, setDeleteState] = useState('idle') // idle | confirming | deleting | failed
+
+  const handleDelete = async () => {
+    setDeleteState('deleting')
+    try {
+      await apiClient.delete(`/reviews/${review.id}`)
+      onDeleted(review)
+    } catch {
+      setDeleteState('failed')
+    }
+  }
 
   return (
     <li className="flex gap-3 py-4">
@@ -72,6 +83,42 @@ function ReviewItem({ review }) {
           <StarDisplay rating={review.rating} size="h-3.5 w-3.5" />
         </div>
         {review.comment && <p className="mt-1.5 text-sm leading-relaxed text-ink">{review.comment}</p>}
+        {review.can_delete && (
+          <div className="mt-1 flex flex-wrap items-center gap-x-2">
+            {deleteState === 'idle' || deleteState === 'failed' ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setDeleteState('confirming')}
+                  className="-ml-2 flex h-10 items-center gap-1.5 rounded-full px-2 text-sm font-semibold text-red-700 transition-colors hover:bg-red-50"
+                >
+                  <Trash2 className="h-4 w-4" strokeWidth={2.25} aria-hidden="true" />
+                  Hapus ulasan
+                </button>
+                {deleteState === 'failed' && <span role="alert" className="text-sm text-red-700">Gagal dihapus. Coba lagi.</span>}
+              </>
+            ) : (
+              <>
+                <span className="text-sm text-ink">Hapus ulasan ini?</span>
+                <button
+                  type="button"
+                  onClick={handleDelete}
+                  disabled={deleteState === 'deleting'}
+                  className="flex h-10 items-center rounded-full px-3 text-sm font-semibold text-red-700 transition-colors hover:bg-red-50 disabled:opacity-60"
+                >
+                  {deleteState === 'deleting' ? 'Menghapus…' : 'Ya, hapus'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDeleteState('idle')}
+                  className="flex h-10 items-center rounded-full px-3 text-sm font-semibold text-forest-800 transition-colors hover:bg-mint-100"
+                >
+                  Batal
+                </button>
+              </>
+            )}
+          </div>
+        )}
       </div>
     </li>
   )
@@ -349,7 +396,7 @@ function DetailProduk() {
               <p className="rounded-[1.5rem] bg-mint-100/70 px-5 py-4 text-sm text-ink">
                 Ini produkmu sendiri. Ulasan datang dari tetangga yang membelinya.
               </p>
-            ) : hasReviewed ? (
+            ) : hasReviewed || reviews.some((review) => review.is_mine) ? (
               <p className="rounded-[1.5rem] bg-mint-100/70 px-5 py-4 text-sm font-medium text-forest-800">
                 {reviewSuccess ? 'Terima kasih! Ulasanmu sudah terkirim.' : 'Kamu sudah memberi ulasan untuk produk ini.'}
               </p>
@@ -394,7 +441,18 @@ function DetailProduk() {
           ) : (
             <ul className="mt-2 divide-y divide-mint-200">
               {reviews.map((review) => (
-                <ReviewItem key={review.id} review={review} />
+                <ReviewItem
+                  key={review.id}
+                  review={review}
+                  onDeleted={() => {
+                    // Ulasan sendiri terhapus: formulir ulasan muncul lagi
+                    if (review.is_mine) {
+                      setHasReviewed(false)
+                      setReviewSuccess(false)
+                    }
+                    setReloadCount((count) => count + 1)
+                  }}
+                />
               ))}
             </ul>
           )}

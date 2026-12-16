@@ -32,6 +32,14 @@ class Review extends Model
     }
 
     /**
+     * Penulis ulasan boleh menghapus ulasannya; admin boleh menghapus ulasan siapa pun.
+     */
+    public function isDeletableBy(?User $viewer): bool
+    {
+        return $viewer !== null && ($viewer->id === $this->user_id || $viewer->role === 'admin');
+    }
+
+    /**
      * Review ini ditujukan untuk satu produk.
      */
     public function product(): BelongsTo

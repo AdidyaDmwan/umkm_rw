@@ -115,4 +115,54 @@ class EventController extends Controller
             'message' => 'UMKM berhasil dihapus dari acara.',
         ]);
     }
+
+    /**
+     * Ubah judul, deskripsi, atau tanggal acara. Hanya admin.
+     */
+    public function update(Request $request, Event $event)
+    {
+        if ($request->user()->role !== 'admin') {
+            return response()->json([
+                'message' => 'Hanya admin yang boleh mengubah acara.',
+            ], 403);
+        }
+
+        $validator = Validator::make($request->all(), [
+            'title' => 'sometimes|required|string|max:150',
+            'description' => 'nullable|string',
+            'event_date' => 'sometimes|required|date',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'message' => 'Data yang dikirim tidak valid.',
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+
+        $event->update($validator->validated());
+
+        return response()->json([
+            'message' => 'Acara berhasil diperbarui.',
+            'event' => $event,
+        ]);
+    }
+
+    /**
+     * Hapus acara yang batal. Daftar pesertanya ikut terhapus. Hanya admin.
+     */
+    public function destroy(Request $request, Event $event)
+    {
+        if ($request->user()->role !== 'admin') {
+            return response()->json([
+                'message' => 'Hanya admin yang boleh menghapus acara.',
+            ], 403);
+        }
+
+        $event->delete();
+
+        return response()->json([
+            'message' => 'Acara berhasil dihapus.',
+        ]);
+    }
 }

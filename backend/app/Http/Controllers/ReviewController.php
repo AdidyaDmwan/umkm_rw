@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
+use App\Models\Review;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
@@ -53,5 +54,24 @@ class ReviewController extends Controller
             'message' => 'Ulasan berhasil dikirim.',
             'review' => $review,
         ], 201);
+    }
+
+    /**
+     * Hapus ulasan. Boleh oleh penulisnya sendiri, atau admin untuk
+     * menghapus ulasan yang kasar, palsu, atau tidak pantas.
+     */
+    public function destroy(Request $request, Review $review)
+    {
+        if (! $review->isDeletableBy($request->user())) {
+            return response()->json([
+                'message' => 'Kamu tidak punya izin menghapus ulasan ini.',
+            ], 403);
+        }
+
+        $review->delete();
+
+        return response()->json([
+            'message' => 'Ulasan berhasil dihapus.',
+        ]);
     }
 }
