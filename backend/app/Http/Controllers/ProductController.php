@@ -15,10 +15,21 @@ class ProductController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Product::with('umkmProfile')
+        $query = Product::with(['umkmProfile.category', 'umkmProfile.user:id,phone_whatsapp'])
+            ->withAvg('reviews', 'rating')
+            ->withCount('reviews')
             ->whereHas('umkmProfile', function ($q) {
                 $q->where('status', 'approved');
             });
+
+        // Token bersifat opsional di rute publik ini: bila ada, tandai produk favorit milik pengguna.
+        $viewer = $request->user('sanctum');
+
+        if ($viewer) {
+            $query->withExists([
+                'favoritedBy as is_favorited' => fn ($favoritedBy) => $favoritedBy->where('users.id', $viewer->id),
+            ]);
+        }
 
         if ($request->has('umkm_id')) {
             $query->where('umkm_id', $request->umkm_id);
@@ -29,10 +40,16 @@ class ProductController extends Controller
         }
 
         if ($request->has('search')) {
-            $query->where('name', 'like', '%' . $request->search . '%');
+            $query->where('name', 'like', '%'.$request->search.'%');
         }
 
-        return response()->json($query->get());
+        $products = $query->get();
+
+        if (! $viewer) {
+            $products->each->setAttribute('is_favorited', false);
+        }
+
+        return response()->json($products);
     }
 
     /**

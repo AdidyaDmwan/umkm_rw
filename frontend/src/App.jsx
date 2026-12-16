@@ -8,10 +8,14 @@ import Dashboard from './pages/Dashboard'
 import AdminDashboard from './pages/AdminDashboard'
 import Acara from './pages/Acara'
 import Akun from './pages/Akun'
+import Favorit from './pages/Favorit'
+import ScrollToTop from './components/ScrollToTop'
 
 function App() {
   return (
-    <Routes>
+    <>
+      <ScrollToTop />
+      <Routes>
       <Route path="/" element={<Beranda />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
@@ -22,7 +26,9 @@ function App() {
       <Route path="/acara" element={<Acara />} />
       <Route path="/acara/:id" element={<Acara />} />
       <Route path="/akun" element={<Akun />} />
-    </Routes>
+      <Route path="/favorit" element={<Favorit />} />
+      </Routes>
+    </>
   )
 }
 

@@ -1,1 +1,73 @@
 @import "tailwindcss";
+@import "@fontsource-variable/figtree";
+
+@theme {
+  --font-sans: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
+
+  /* Semua warna diturunkan dari hijau logo UMKM RW 09 (#28D508, hue ±110°) */
+  --color-brand: #28d508;
+
+  /* Mint: latar & permukaan lembut */
+  --color-mint-50: #f5fcf2;
+  --color-mint-100: #eaf8e4;
+  --color-mint-200: #d4f2c8;
+  --color-mint-300: #b3e8a1;
+
+  /* Forest: aksi utama, pilihan aktif, navigasi (cukup gelap untuk teks putih) */
+  --color-forest-500: #1fa80a;
+  --color-forest-600: #178507;
+  --color-forest-700: #116a06;
+  --color-forest-800: #0c5205;
+  --color-forest-900: #083a04;
+
+  /* Teks */
+  --color-ink: #0f2209;
+  --color-ink-muted: #4b6243;
+
+  /* Navigasi bawah: satu nuansa dengan hijau logo */
+  --color-nav: #0f2209;
+  --color-nav-accent: #28d508;
+  --color-nav-accent-deep: #178507;
+
+  /* Aksen: hanya untuk bintang rating */
+  --color-star: #e09b12;
+
+  --radius-card: 1.5rem;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    background-color: #ffffff;
+    color: var(--color-ink);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-feature-settings: "tnum" 0;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background-color: var(--color-forest-700);
+    color: var(--color-mint-50);
+  }
+
+  input,
+  textarea {
+    caret-color: var(--color-forest-600);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-forest-600);
+    outline-offset: 2px;
+  }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}

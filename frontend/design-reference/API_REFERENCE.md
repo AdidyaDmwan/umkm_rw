@@ -36,7 +36,7 @@ Dokumen ini adalah referensi teknis backend untuk dipakai AI coding assistant (G
 | POST | `/register` | Tidak | `name, phone_whatsapp, address, password` | 201, `{message, user, token}` |
 | POST | `/login` | Tidak | `phone_whatsapp, password` | 200, `{message, user, token}` |
 | POST | `/logout` | Ya | - | 200, `{message}` |
-| GET | `/user` | Ya | - | 200, data user yang login |
+| GET | `/user` | Ya | - | 200, data user yang login + `favorites_count`, `reviews_count`, `umkm_profiles_count` (ringkasan aktivitas untuk halaman Akun) |
 
 ### UMKM Profile
 
@@ -56,7 +56,7 @@ Dokumen ini adalah referensi teknis backend untuk dipakai AI coding assistant (G
 
 | Method | Endpoint | Auth | Body | Catatan |
 |---|---|---|---|---|
-| GET | `/products` | Tidak | Query: `?umkm_id=`, `?stock_status=`, `?search=` | Hanya dari UMKM `approved` |
+| GET | `/products` | Tidak (token opsional) | Query: `?umkm_id=`, `?stock_status=`, `?search=` | Hanya dari UMKM `approved`. Tiap item berisi `umkm_profile.category`, `umkm_profile.user` (hanya `id`, `phone_whatsapp`, untuk tombol WA), `reviews_avg_rating` (string/null), `reviews_count`, dan `is_favorited` (boolean; `true` hanya bila token dikirim dan produk itu difavoritkan pemilik token, tamu selalu `false`) |
 | GET | `/products/{id}` | Tidak | - | Termasuk `umkmProfile.user` (untuk kontak WA) dan `reviews.user` |
 | POST | `/umkm/{umkm_id}/products` | Ya (pemilik UMKM) | `name, photo_url, price, stock_status` | |
 | PUT | `/products/{id}` | Ya (pemilik) | Field di atas, opsional | |

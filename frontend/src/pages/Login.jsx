@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import apiClient from '../api/client'
+import { AuthShell, AuthField, AuthError, AuthSubmit } from '../components/AuthShell'
 
 function Login() {
   const [phone, setPhone] = useState('')
@@ -12,6 +13,12 @@ function Login() {
   const handleLogin = async (e) => {
     e.preventDefault()
     setError(null)
+
+    if (!phone.trim() || !password) {
+      setError('Isi nomor WhatsApp dan password dulu.')
+      return
+    }
+
     setIsLoading(true)
 
     try {
@@ -34,85 +41,43 @@ function Login() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4">
-      <div className="w-full max-w-sm space-y-6">
-        <div className="text-center">
-          <h1 className="text-3xl font-bold tracking-tight text-gray-900">
-            Selamat Datang Kembali!
-          </h1>
-          <p className="mt-2 text-gray-600">
-            Masuk untuk melihat produk & UMKM tetangga kamu.
-          </p>
-        </div>
-
-        <div className="rounded-xl bg-white p-8 shadow-lg">
-          <form onSubmit={handleLogin} className="space-y-6">
-            <div>
-              <label htmlFor="phone" className="block text-sm font-medium text-gray-700">
-                Nomor WhatsApp
-              </label>
-              <div className="mt-1">
-                <input
-                  id="phone"
-                  name="phone"
-                  type="tel"
-                  autoComplete="tel"
-                  required
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  placeholder="Contoh: 08123456789"
-                  className="w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm placeholder-gray-400 focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label htmlFor="password" className="block text-sm font-medium text-gray-700">
-                Password
-              </label>
-              <div className="mt-1">
-                <input
-                  id="password"
-                  name="password"
-                  type="password"
-                  autoComplete="current-password"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm placeholder-gray-400 focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
-                />
-              </div>
-            </div>
-
-            {error && (
-              <div className="rounded-md bg-red-50 p-4">
-                <p className="text-sm text-red-700">{error}</p>
-              </div>
-            )}
-
-            <div>
-              <button
-                type="submit"
-                disabled={isLoading}
-                className="flex w-full justify-center rounded-md border border-transparent bg-blue-600 py-3 px-4 text-base font-semibold text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-blue-400"
-              >
-                {isLoading ? 'Memproses...' : 'Masuk'}
-              </button>
-            </div>
-          </form>
-        </div>
-
-        <p className="text-center text-sm text-gray-600">
+    <AuthShell
+      title="Masuk ke akunmu"
+      subtitle="Pakai nomor WhatsApp yang kamu daftarkan."
+      footer={
+        <>
           Belum punya akun?{' '}
-          <Link
-            to="/register"
-            className="font-medium text-blue-600 hover:text-blue-500 hover:underline"
-          >
+          <Link to="/register" className="font-semibold text-forest-800 underline-offset-4 hover:underline">
             Daftar di sini
           </Link>
-        </p>
-      </div>
-    </div>
+        </>
+      }
+    >
+      <form onSubmit={handleLogin} className="space-y-5" noValidate>
+        <AuthField
+          id="phone"
+          label="Nomor WhatsApp"
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel"
+          required
+          value={phone}
+          onChange={(e) => setPhone(e.target.value)}
+          placeholder="Contoh: 08123456789"
+        />
+        <AuthField
+          id="password"
+          label="Password"
+          type="password"
+          autoComplete="current-password"
+          required
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
+        <AuthError message={error} />
+        <AuthSubmit isLoading={isLoading}>Masuk</AuthSubmit>
+      </form>
+    </AuthShell>
   )
 }
 

@@ -31,8 +31,13 @@ Route::get('/categories', [CategoryController::class, 'index']);
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
 
+    // Profil yang sedang login, beserta ringkasan aktivitasnya untuk halaman Akun
     Route::get('/user', function (Request $request) {
-        return $request->user();
+        return $request->user()->loadCount([
+            'favoriteProducts as favorites_count',
+            'reviews',
+            'umkmProfiles',
+        ]);
     });
 
     Route::get('/my-umkm', [UmkmProfileController::class, 'myUmkm']);
