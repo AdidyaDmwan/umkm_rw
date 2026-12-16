@@ -22,7 +22,7 @@ class EventController extends Controller
      */
     public function show(Event $event)
     {
-        $event->load('umkmProfiles');
+        $event->load('umkmProfiles.category');
 
         return response()->json($event);
     }

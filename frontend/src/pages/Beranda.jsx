@@ -238,7 +238,7 @@ function Beranda() {
     apiClient
       .get('/categories')
       .then((res) => setCategories(res.data))
-      .catch(() => {}) // silent fail — chips just won't show
+      .catch(() => { }) // silent fail — chips just won't show
   }, [])
 
   // ─── Fetch UMKM list (reacts to search + category changes) ──────────
@@ -341,22 +341,20 @@ function Beranda() {
           <button
             type="button"
             onClick={() => handleTabSwitch('semua')}
-            className={`flex-1 rounded-md py-2 text-center text-sm font-semibold transition-colors ${
-              activeTab === 'semua'
+            className={`flex-1 rounded-md py-2 text-center text-sm font-semibold transition-colors ${activeTab === 'semua'
                 ? 'bg-white text-gray-900 shadow-sm'
                 : 'text-gray-500 hover:text-gray-700'
-            }`}
+              }`}
           >
             Semua
           </button>
           <button
             type="button"
             onClick={() => handleTabSwitch('favorit')}
-            className={`flex-1 rounded-md py-2 text-center text-sm font-semibold transition-colors ${
-              activeTab === 'favorit'
+            className={`flex-1 rounded-md py-2 text-center text-sm font-semibold transition-colors ${activeTab === 'favorit'
                 ? 'bg-white text-gray-900 shadow-sm'
                 : 'text-gray-500 hover:text-gray-700'
-            }`}
+              }`}
           >
             Favorit
           </button>
@@ -366,16 +364,15 @@ function Beranda() {
       {/* ── Category chips (only on Semua tab) ─────────────────────── */}
       {activeTab === 'semua' && categories.length > 0 && (
         <div className="no-scrollbar flex gap-2 overflow-x-auto px-4 py-3"
-             style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
+          style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
           {/* Chip "Semua Kategori" */}
           <button
             type="button"
             onClick={() => setActiveCategory(null)}
-            className={`shrink-0 rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
-              activeCategory === null
+            className={`shrink-0 rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${activeCategory === null
                 ? 'bg-blue-600 text-white shadow-sm'
                 : 'bg-white text-gray-700 shadow-sm ring-1 ring-gray-200 hover:bg-gray-50'
-            }`}
+              }`}
           >
             Semua Kategori
           </button>
@@ -385,11 +382,10 @@ function Beranda() {
               key={cat.id}
               type="button"
               onClick={() => handleCategoryClick(cat.id)}
-              className={`shrink-0 rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
-                activeCategory === cat.id
+              className={`shrink-0 rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${activeCategory === cat.id
                   ? 'bg-blue-600 text-white shadow-sm'
                   : 'bg-white text-gray-700 shadow-sm ring-1 ring-gray-200 hover:bg-gray-50'
-              }`}
+                }`}
             >
               {cat.name}
             </button>

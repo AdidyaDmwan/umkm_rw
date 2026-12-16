@@ -82,7 +82,7 @@ Dokumen ini adalah referensi teknis backend untuk dipakai AI coding assistant (G
 | Method | Endpoint | Auth | Body | Catatan |
 |---|---|---|---|---|
 | GET | `/events` | Tidak | - | Diurutkan berdasarkan `event_date` |
-| GET | `/events/{id}` | Tidak | - | Termasuk `umkm_profiles` peserta |
+| GET | `/events/{id}` | Tidak | - | Termasuk `umkm_profiles` peserta, masing-masing dengan objek `category` |
 | POST | `/events` | Ya (admin) | `title, description, event_date` | |
 | POST | `/events/{id}/participants` | Ya (admin) | `umkm_id` | 409 kalau UMKM sudah terdaftar |
 | DELETE | `/events/{id}/participants/{umkm_id}` | Ya (admin) | - | |

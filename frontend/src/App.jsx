@@ -6,6 +6,8 @@ import DetailUmkm from './pages/DetailUmkm'
 import DetailProduk from './pages/DetailProduk'
 import Dashboard from './pages/Dashboard'
 import AdminDashboard from './pages/AdminDashboard'
+import Acara from './pages/Acara'
+import Akun from './pages/Akun'
 
 function App() {
   return (
@@ -17,6 +19,9 @@ function App() {
       <Route path="/produk/:id" element={<DetailProduk />} />
       <Route path="/dashboard" element={<Dashboard />} />
       <Route path="/admin" element={<AdminDashboard />} />
+      <Route path="/acara" element={<Acara />} />
+      <Route path="/acara/:id" element={<Acara />} />
+      <Route path="/akun" element={<Akun />} />
     </Routes>
   )
 }

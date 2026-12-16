@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Navigate, useNavigate } from 'react-router-dom'
 import apiClient, { BACKEND_ORIGIN } from '../api/client'
 
 // ─── Helper: format tanggal Indonesia ──────────────────────────────────
@@ -544,28 +544,14 @@ function AdminDashboard() {
     )
   }
 
-  // ─── Not admin ─────────────────────────────────────────────────────
+  // ─── Not admin → auto-redirect ke beranda ────────────────────────
+  // Keputusan: redirect otomatis alih-alih cuma pesan teks statis,
+  // supaya non-admin tidak bisa berlama-lama di halaman ini.
+  // Konten sensitif (tab, data UMKM pending, dll) TIDAK dirender sama sekali.
+  // Pakai <Navigate> (bukan navigate() saat render) sesuai aturan React.
+  // Backend tetap jadi pengaman utama: endpoint admin menolak non-admin (403).
   if (!isAdmin) {
-    return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-gray-50 px-4">
-        <div className="rounded-2xl bg-white p-8 text-center shadow-lg">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-red-50">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="h-8 w-8 text-red-500">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M18.364 18.364A9 9 0 0 0 5.636 5.636m12.728 12.728A9 9 0 0 1 5.636 5.636m12.728 12.728L5.636 5.636" />
-            </svg>
-          </div>
-          <h2 className="mt-4 text-lg font-bold text-gray-900">Akses Ditolak</h2>
-          <p className="mt-2 text-sm text-gray-500">Halaman ini khusus admin Karang Taruna.</p>
-          <button
-            type="button"
-            onClick={() => navigate('/')}
-            className="mt-4 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-blue-700"
-          >
-            Kembali ke Beranda
-          </button>
-        </div>
-      </div>
-    )
+    return <Navigate to="/" replace />
   }
 
   // ─── Admin Dashboard ───────────────────────────────────────────────
