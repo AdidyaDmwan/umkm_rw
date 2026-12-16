@@ -143,6 +143,140 @@ function PersetujuanTab() {
   )
 }
 
+// ─── Kelola UMKM peserta satu acara (dibuka dari kartu acara) ─────────
+// Pilihan UMKM diambil dari GET /umkm, yang hanya berisi UMKM approved,
+// jadi UMKM pending/ditolak tidak bisa didaftarkan ke bazar.
+function PesertaAcara({ eventId }) {
+  const [participants, setParticipants] = useState(null) // null = masih memuat
+  const [allUmkm, setAllUmkm] = useState([])
+  const [selectedId, setSelectedId] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState(null)
+
+  const loadParticipants = useCallback(
+    () =>
+      apiClient
+        .get(`/events/${eventId}`)
+        .then((res) => setParticipants(res.data.umkm_profiles ?? [])),
+    [eventId]
+  )
+
+  useEffect(() => {
+    loadParticipants().catch(() => {
+      setParticipants([])
+      setError('Gagal memuat daftar peserta.')
+    })
+    apiClient
+      .get('/umkm')
+      .then((res) => setAllUmkm(Array.isArray(res.data) ? res.data : res.data.data ?? []))
+      .catch(() => {})
+  }, [loadParticipants])
+
+  const available = allUmkm.filter(
+    (umkm) => !(participants ?? []).some((p) => p.id === umkm.id)
+  )
+
+  const runAction = async (request, fallbackMessage) => {
+    setBusy(true)
+    setError(null)
+    try {
+      await request()
+      await loadParticipants()
+    } catch (err) {
+      setError(err.response?.data?.message ?? fallbackMessage)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const handleAdd = () => {
+    if (!selectedId) return
+    runAction(async () => {
+      await apiClient.post(`/events/${eventId}/participants`, { umkm_id: Number(selectedId) })
+      setSelectedId('')
+    }, 'Gagal menambahkan peserta.')
+  }
+
+  const handleRemove = (umkmId) => {
+    runAction(
+      () => apiClient.delete(`/events/${eventId}/participants/${umkmId}`),
+      'Gagal menghapus peserta.'
+    )
+  }
+
+  if (participants === null) {
+    return (
+      <div className="mt-3 flex justify-center border-t border-gray-100 pt-3">
+        <div className="h-5 w-5 animate-spin rounded-full border-2 border-blue-600 border-t-transparent" />
+      </div>
+    )
+  }
+
+  return (
+    <div className="mt-3 border-t border-gray-100 pt-3">
+      <p className="text-xs font-semibold text-gray-700">
+        UMKM Peserta ({participants.length})
+      </p>
+
+      {participants.length === 0 ? (
+        <p className="mt-2 text-xs text-gray-400">Belum ada UMKM peserta.</p>
+      ) : (
+        <ul className="mt-2 space-y-2">
+          {participants.map((umkm) => (
+            <li key={umkm.id} className="flex items-center justify-between gap-2 rounded-lg bg-gray-50 px-3 py-2">
+              <div className="min-w-0">
+                <p className="truncate text-sm font-medium text-gray-900">{umkm.business_name}</p>
+                {umkm.category && <p className="text-xs text-gray-500">{umkm.category.name}</p>}
+              </div>
+              <button
+                type="button"
+                onClick={() => handleRemove(umkm.id)}
+                disabled={busy}
+                aria-label={`Hapus ${umkm.business_name} dari acara`}
+                className="shrink-0 rounded-md px-2 py-1 text-xs font-semibold text-red-600 transition-colors hover:bg-red-50 disabled:opacity-50"
+              >
+                Hapus
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {available.length > 0 ? (
+        <div className="mt-3 flex gap-2">
+          <label htmlFor={`peserta-${eventId}`} className="sr-only">Pilih UMKM peserta</label>
+          <select
+            id={`peserta-${eventId}`}
+            value={selectedId}
+            onChange={(e) => setSelectedId(e.target.value)}
+            disabled={busy}
+            className="min-w-0 flex-1 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
+          >
+            <option value="">Pilih UMKM…</option>
+            {available.map((umkm) => (
+              <option key={umkm.id} value={umkm.id}>{umkm.business_name}</option>
+            ))}
+          </select>
+          <button
+            type="button"
+            onClick={handleAdd}
+            disabled={!selectedId || busy}
+            className="shrink-0 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-blue-700 disabled:bg-blue-300"
+          >
+            {busy ? 'Menyimpan…' : 'Tambah'}
+          </button>
+        </div>
+      ) : (
+        allUmkm.length > 0 && (
+          <p className="mt-3 text-xs text-gray-400">Semua UMKM sudah terdaftar di acara ini.</p>
+        )
+      )}
+
+      {error && <p className="mt-2 text-xs text-red-600">{error}</p>}
+    </div>
+  )
+}
+
 // ═══════════════════════════════════════════════════════════════════════
 // ─── TAB 2: Kelola Acara/Bazar ────────────────────────────────────────
 // ═══════════════════════════════════════════════════════════════════════
@@ -150,6 +284,7 @@ function AcaraTab() {
   const [events, setEvents] = useState([])
   const [loading, setLoading] = useState(true)
   const [showForm, setShowForm] = useState(false)
+  const [openEventId, setOpenEventId] = useState(null) // acara yang panel pesertanya terbuka
 
   // Form state
   const [title, setTitle] = useState('')
@@ -331,6 +466,20 @@ function AcaraTab() {
               {event.description && (
                 <p className="mt-2 text-xs leading-relaxed text-gray-500">{event.description}</p>
               )}
+
+              <button
+                type="button"
+                onClick={() => setOpenEventId(openEventId === event.id ? null : event.id)}
+                aria-expanded={openEventId === event.id}
+                className="mt-3 flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-700"
+              >
+                {openEventId === event.id ? 'Tutup peserta' : 'Kelola peserta'}
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className={`h-4 w-4 transition-transform ${openEventId === event.id ? 'rotate-180' : ''}`}>
+                  <path fillRule="evenodd" d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z" clipRule="evenodd" />
+                </svg>
+              </button>
+
+              {openEventId === event.id && <PesertaAcara eventId={event.id} />}
             </div>
           ))}
         </div>

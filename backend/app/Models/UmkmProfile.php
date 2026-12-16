@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -41,6 +42,23 @@ class UmkmProfile extends Model
             'is_featured' => 'boolean',
             'featured_until' => 'date',
         ];
+    }
+
+    /**
+     * Status promosi yang berlaku saat ini. Promosi otomatis berakhir
+     * setelah tanggal featured_until lewat (tanggalnya sendiri masih
+     * dihitung aktif); featured_until kosong berarti tanpa batas waktu.
+     */
+    protected function isFeatured(): Attribute
+    {
+        return Attribute::get(function (mixed $value): bool {
+            if (! $value) {
+                return false;
+            }
+
+            return $this->featured_until === null
+                || $this->featured_until->greaterThanOrEqualTo(today());
+        });
     }
 
     /**

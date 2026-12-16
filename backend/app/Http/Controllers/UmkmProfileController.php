@@ -23,8 +23,14 @@ class UmkmProfileController extends Controller
             $query->where('category_id', $request->category_id);
         }
 
-        if ($request->has('search')) {
-            $query->where('business_name', 'like', '%' . $request->search . '%');
+        if ($request->filled('search')) {
+            $search = '%'.$request->string('search')->trim().'%';
+
+            // Cocokkan nama usaha ATAU nama salah satu produknya
+            $query->where(function ($query) use ($search) {
+                $query->where('business_name', 'like', $search)
+                    ->orWhereHas('products', fn ($products) => $products->where('name', 'like', $search));
+            });
         }
 
         return response()->json($query->get());

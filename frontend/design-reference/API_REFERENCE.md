@@ -42,7 +42,7 @@ Dokumen ini adalah referensi teknis backend untuk dipakai AI coding assistant (G
 
 | Method | Endpoint | Auth | Body | Catatan |
 |---|---|---|---|---|
-| GET | `/umkm` | Tidak | Query: `?category_id=`, `?search=` | Hanya tampilkan status `approved`, termasuk `reviews_avg_rating`, `reviews_count` |
+| GET | `/umkm` | Tidak | Query: `?category_id=`, `?search=` | Hanya tampilkan status `approved`, termasuk `reviews_avg_rating`, `reviews_count`. `search` mencocokkan nama usaha **atau** nama salah satu produknya |
 | GET | `/umkm/pending` | Ya (admin) | - | Daftar UMKM menunggu persetujuan, untuk dashboard admin |
 | GET | `/my-umkm` | Ya | - | UMKM milik user yang login, APAPUN statusnya. Dipakai untuk Dashboard Pemilik UMKM. Response array, untuk MVP biasanya cukup ambil index [0] |
 | GET | `/umkm/{id}` | Tidak | - | Termasuk `category`, `user`, `products` |
@@ -98,6 +98,8 @@ UmkmProfile: {
   id, user_id, category_id, business_name, photo_url,
   description, operating_hours, location_detail, show_contact (boolean),
   is_featured (boolean), featured_until (date/null),
+  // is_featured di response = promosi yang BERLAKU: otomatis false setelah
+  // featured_until lewat (tanggal itu sendiri masih aktif; null = tanpa batas)
   status ('pending'|'approved'|'rejected'),
   reviews_avg_rating (string desimal atau null kalau belum ada review, misal "4.5000"),
   reviews_count (integer),
@@ -119,7 +121,7 @@ Event: { id, title, description, event_date, created_at, updated_at }
 - `401` — belum login / token tidak valid: `{message: "Unauthenticated."}`
 - `403` — sudah login tapi tidak berhak: `{message: "..."}`
 - `409` — konflik data (misal duplikat): `{message: "..."}`
-- `422` — validasi gagal: `{message: "...", errors: {field: [...]}}`
+- `422` — validasi gagal: `{message: "...", errors: {field: [...]}}`. Pesan di `errors` berbahasa Indonesia (`backend/lang/id/validation.php`, `APP_LOCALE=id`), misalnya `"Nomor WhatsApp sudah terdaftar."`
 
 ## Catatan Desain Penting (JANGAN dilanggar saat membangun UI)
 
