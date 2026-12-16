@@ -1,9 +1,11 @@
-# Dokumentasi Pengembangan: Platform Ekonomi UMKM RW
+# UMKM RW 09: Platform Ekonomi UMKM Tetangga
 
-Dokumen ini mencatat seluruh proses pengembangan aplikasi, dari tahap analisis kebutuhan sampai backend selesai dibangun. Disusun sebagai catatan pribadi sekaligus bahan pendukung laporan akademik.
+Aplikasi web mobile-first untuk menampilkan usaha (UMKM) warga satu RW: warga bisa menjelajah produk tetangga, menyimpan favorit, memberi ulasan, dan memesan lewat WhatsApp; pemilik usaha mengelola produk dan stok; Karang Taruna menyetujui pendaftaran, mengatur acara bazar, dan memilih usaha yang disorot.
+
+Dokumen ini mencatat seluruh proses pengembangan aplikasi, dari tahap analisis kebutuhan sampai antarmuka selesai didesain ulang. Disusun sebagai catatan pribadi sekaligus bahan pendukung laporan akademik.
 
 **Pengembang:** Adidya (Didya) — Mahasiswa Software Engineering, Nanjing Xiaozhuang University
-**Stack:** Laravel 12 (REST API) + React (Vite) + MySQL/MariaDB + Tailwind CSS v4
+**Stack:** Laravel 13 + Sanctum (REST API) · React 19 + Vite + React Router · Tailwind CSS v4 + Motion · MySQL/MariaDB
 
 ---
 
@@ -63,7 +65,7 @@ Dirancang di Google Stitch AI, melalui proses review UI/UX kritis (bukan cuma pu
 ## 3. Development
 
 ### 3.1 Environment Setup
-- **Backend:** PHP 8.4 + Composer, diinstal lewat Laravel Herd (Windows)
+- **Backend:** PHP 8.4 + Composer (awalnya lewat Laravel Herd di Windows)
 - **Frontend:** Node.js 24 (upgrade dari versi lama yang tidak kompatibel), React 19 via Vite
 - **Database:** MariaDB 10.4 (terdeteksi berjalan di balik MySQL client)
 - Struktur folder: `umkm-rw/backend` (Laravel) dan `umkm-rw/frontend` (React), dua project terpisah sejajar
@@ -109,7 +111,44 @@ Proses debugging jadi bagian penting dari pembelajaran, bukan cuma menulis kode 
 ### 3.7 Tools Pendukung
 - **Postman** untuk pengujian API manual (register, login, headers, Bearer Token, environment)
 - **Laravel Tinker** untuk pengujian cepat Model dan relasi tanpa perlu HTTP request
-- **Git** untuk pelacakan versi kode (diinisialisasi setelah backend selesai)
+- **Pest** untuk tes otomatis backend (feature test terhadap endpoint API)
+- **Git + GitHub** untuk pelacakan versi kode (diinisialisasi setelah backend selesai, repositori: [AdidyaDmwan/umkm_rw](https://github.com/AdidyaDmwan/umkm_rw))
+
+### 3.8 Development Frontend
+Frontend dibangun halaman demi halaman, masing-masing langsung disambungkan ke API yang sudah teruji:
+
+1. Login, Register, dan Beranda (katalog + pencarian + filter kategori)
+2. Detail UMKM dan Detail Produk (favorit, ulasan, tombol WhatsApp)
+3. Dashboard Pemilik UMKM (daftar usaha, tambah produk dengan foto, toggle stok) dan Panel Admin (persetujuan UMKM, acara dan peserta bazar, sorotan)
+4. Halaman Acara dan Akun, serta pengalihan otomatis untuk non-admin
+
+Setelah semua halaman ada, dilakukan uji end-to-end menyeluruh. Temuannya diperbaiki: pengelolaan peserta acara, batas promosi, pencarian, dan pesan validasi berbahasa Indonesia.
+
+Prinsip yang dijaga: **tidak ada akal-akalan di frontend untuk data yang tidak dikirim API.** Bila halaman butuh data baru, backend ditambah dulu, diberi tes, lalu dicatat di `frontend/design-reference/API_REFERENCE.md`.
+
+### 3.9 Desain Ulang Antarmuka
+Tampilan pertama dinilai terlalu generik, jadi seluruh antarmuka didesain ulang berdasarkan beberapa contoh desain aplikasi belanja dan profil:
+
+- **Tema dari logo:** semua warna diturunkan dari hijau logo UMKM RW 09 (#28D508): latar putih bersih, permukaan mint, aksi utama hijau hutan. Teks dan ikon di atas hijau selalu putih.
+- **Beranda bergaya katalog:** banner yang bisa digeser, ubin kategori berikon, dan baris produk serta UMKM yang digeser ke samping.
+- **Navigasi bawah** mengambang, hanya ikon, dengan tombol Acara di tengah.
+- **WhatsApp jadi aksi utama** untuk menghubungi penjual, hanya tampil bila penjual mengizinkan.
+- **Layar sambutan dan Masuk/Daftar** dengan ilustrasi warung buatan sendiri dan formulir yang naik dari bawah.
+- **Akun** berupa kartu profil (jumlah favorit, ulasan, usaha), lengkap dengan acara terdekat dan favorit terbaru.
+- **Dashboard dan Panel Admin** memakai sakelar stok satu ketuk, lembar bawah untuk formulir singkat, dan tab dengan sorotan bergeser.
+- Animasi halus dengan Motion yang menghormati pengaturan "kurangi gerakan"; target sentuh minimal 40px untuk warga lanjut usia.
+
+Data tambahan yang dibutuhkan desain baru ditambahkan di backend: `GET /products` kini menyertakan kategori, nomor WhatsApp penjual, rating, dan status favorit; `GET /user` menyertakan jumlah favorit, ulasan, dan usaha.
+
+Arah dan aturan desain dicatat di:
+- `frontend/PRODUCT.md`: pengguna, tujuan, dan keputusan pemilik proyek
+- `frontend/DESIGN.md`: sistem desain "Warung Tetangga" (warna, huruf, bentuk, komponen, aturan)
+
+### 3.10 Tes Otomatis
+Selain uji manual lewat Postman dan browser, backend punya feature test Pest (10 tes), antara lain:
+- katalog produk menyertakan kategori, nomor WhatsApp, dan rating; status favorit benar untuk tamu, warga, dan pemilik
+- profil pengguna menyertakan jumlah favorit, ulasan, dan usaha
+- pesan validasi berbahasa Indonesia
 
 ---
 
@@ -118,19 +157,51 @@ Proses debugging jadi bagian penting dari pembelajaran, bukan cuma menulis kode 
 **Selesai:**
 - ✅ Requirement Analysis (SRS v0.4)
 - ✅ System Design (ERD, skema database, arsitektur sistem, wireframe)
-- ✅ Development Backend (6 modul API, seluruhnya teruji)
+- ✅ Development Backend (6 modul API, teruji manual dan dengan Pest)
+- ✅ Development Frontend (semua halaman tersambung ke API)
+- ✅ Uji end-to-end internal dan perbaikannya
+- ✅ Desain ulang antarmuka dengan tema logo UMKM RW 09
 
 **Belum dikerjakan:**
-- ⬜ Development Frontend (React) — halaman Login/Register, Beranda/Katalog, Detail UMKM, Detail Produk, Dashboard Pemilik UMKM, Dashboard Admin, halaman Acara
-- ⬜ Integrasi penuh Frontend-Backend
-- ⬜ Testing menyeluruh (User Acceptance Testing bersama Ketua RW/Karang Taruna)
+- ⬜ Mengganti data uji coba dengan data usaha asli warga
+- ⬜ User Acceptance Testing bersama Ketua RW dan Karang Taruna
 - ⬜ Deployment
+- ⬜ Pembayaran QRIS (sengaja ditunda ke fase berikutnya)
 
 ---
 
-## 5. Catatan untuk Sesi Berikutnya
+## 5. Cara Menjalankan
 
-Sebelum melanjutkan:
-1. Nyalakan service MySQL/MariaDB
-2. `cd backend`, jalankan `php artisan serve`
-3. Frontend akan mulai dari halaman Login/Register, mengonsumsi endpoint `POST /api/register` dan `POST /api/login` yang sudah diuji lengkap
+**Kebutuhan:** PHP 8.3+, Composer, Node.js 20+, MySQL/MariaDB.
+
+**Backend** (`http://127.0.0.1:8000`):
+
+```bash
+cd backend
+composer install
+cp .env.example .env        # lalu isi DB_DATABASE, DB_USERNAME, DB_PASSWORD
+php artisan key:generate
+php artisan migrate --seed  # membuat tabel dan 4 kategori awal
+php artisan storage:link    # agar foto yang diunggah bisa dibuka
+php artisan serve
+```
+
+**Frontend** (`http://localhost:5173`):
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Frontend memanggil API di `http://127.0.0.1:8000/api` (diatur di `frontend/src/api/client.js`).
+
+**Akun admin:** pendaftaran selalu menghasilkan role `warga`. Untuk menjadikan seseorang admin, ubah kolom `role` menjadi `admin` langsung di database.
+
+**Tes dan pengecekan:**
+
+```bash
+cd backend && php artisan test     # tes Pest
+cd frontend && npm run lint        # ESLint
+cd frontend && npm run build       # build produksi
+```
