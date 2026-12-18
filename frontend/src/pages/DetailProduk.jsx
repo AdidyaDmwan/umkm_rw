@@ -1,11 +1,11 @@
-import { useState, useEffect, createElement } from 'react'
+import { useState, useEffect } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
 import { motion } from 'motion/react'
-import { Heart, Star, ImageOff, Banknote, MapPin, ChevronRight, MessageSquareText, PackageX, Trash2 } from 'lucide-react'
-import apiClient, { BACKEND_ORIGIN } from '../api/client'
-import DetailHeader from '../components/DetailHeader'
-import WhatsAppIcon from '../components/WhatsAppIcon'
-import { formatRupiah, whatsAppLink, iconForCategory, formatTanggal } from '../lib/format'
+import { Star, PackageX, Trash2, ChevronRight, Banknote, MapPin } from 'lucide-react'
+import apiClient from '../api/client'
+import { FloatingTopBar, HeroPhoto, SectionGap, SellerAvatar, InfoRow, ActionBar } from '../components/DetailParts'
+import { formatRupiah, whatsAppLink, formatTanggal, initialsOf } from '../lib/format'
+import { pointOf } from '../lib/geo'
 
 // ─── Bintang (tampilan) ───────────────────────────────────────────────
 function StarDisplay({ rating, size = 'h-4 w-4' }) {
@@ -56,7 +56,7 @@ function StarInput({ value, onChange }) {
 }
 
 function ReviewItem({ review, onDeleted }) {
-  const initial = review.user?.name ? review.user.name.charAt(0).toUpperCase() : '?'
+  const initial = initialsOf(review.user?.name || 'Tetangga')
   const [deleteState, setDeleteState] = useState('idle') // idle | confirming | deleting | failed
 
   const handleDelete = async () => {
@@ -71,18 +71,21 @@ function ReviewItem({ review, onDeleted }) {
 
   return (
     <li className="flex gap-3 py-4">
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-mint-200 text-sm font-bold text-forest-800">
+      <span
+        aria-hidden="true"
+        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-mint-200 text-sm font-bold text-forest-800"
+      >
         {initial}
       </span>
       <div className="min-w-0 flex-1">
-        <div className="flex items-center justify-between gap-2">
-          <span className="truncate text-sm font-semibold text-ink">{review.user?.name || 'Tetangga'}</span>
-          <span className="shrink-0 text-xs text-ink-muted">{formatTanggal(review.created_at)}</span>
+        <div className="flex items-baseline justify-between gap-2">
+          <span className="truncate text-[0.9375rem] font-semibold text-ink">{review.user?.name || 'Tetangga'}</span>
+          <span className="shrink-0 text-sm text-ink-muted">{formatTanggal(review.created_at)}</span>
         </div>
         <div className="mt-1">
-          <StarDisplay rating={review.rating} size="h-3.5 w-3.5" />
+          <StarDisplay rating={review.rating} size="h-4 w-4" />
         </div>
-        {review.comment && <p className="mt-1.5 text-sm leading-relaxed text-ink">{review.comment}</p>}
+        {review.comment && <p className="mt-1.5 text-base leading-relaxed text-ink">{review.comment}</p>}
         {review.can_delete && (
           <div className="mt-1 flex flex-wrap items-center gap-x-2">
             {deleteState === 'idle' || deleteState === 'failed' ? (
@@ -127,15 +130,14 @@ function ReviewItem({ review, onDeleted }) {
 function DetailSkeleton() {
   return (
     <div className="min-h-screen bg-white" aria-busy="true">
-      <main className="mx-auto max-w-md px-4 pt-4">
-        <div className="flex justify-between">
-          <div className="h-12 w-12 animate-pulse rounded-2xl bg-mint-100" />
-          <div className="h-12 w-12 animate-pulse rounded-2xl bg-mint-100" />
+      <div className="mx-auto max-w-md">
+        <div className="aspect-square w-full animate-pulse bg-mint-100" />
+        <div className="px-4 pt-4">
+          <div className="h-8 w-1/2 animate-pulse rounded-md bg-mint-100" />
+          <div className="mt-3 h-5 w-3/4 animate-pulse rounded-md bg-mint-100" />
+          <div className="mt-2 h-4 w-1/3 animate-pulse rounded-md bg-mint-100" />
         </div>
-        <div className="mt-6 h-8 w-3/4 animate-pulse rounded-full bg-mint-100" />
-        <div className="mt-3 h-4 w-1/2 animate-pulse rounded-full bg-mint-100" />
-        <div className="mt-6 aspect-square w-full animate-pulse rounded-[2rem] bg-mint-100" />
-      </main>
+      </div>
     </div>
   )
 }
@@ -262,10 +264,10 @@ function DetailProduk() {
   if (error || !product) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-white px-4">
-        <div className="w-full max-w-sm rounded-[var(--radius-card)] bg-mint-100/70 px-6 py-10 text-center">
+        <div className="w-full max-w-sm text-center">
           <PackageX className="mx-auto h-10 w-10 text-forest-700/40" strokeWidth={1.5} aria-hidden="true" />
           <p className="mt-3 text-base font-semibold text-ink">{error || 'Produk ini tidak ditemukan.'}</p>
-          <Link to="/" className="mt-5 inline-block rounded-full bg-forest-800 px-6 py-3 text-sm font-semibold text-white">
+          <Link to="/" className="mt-5 inline-flex h-12 items-center rounded-xl bg-forest-700 px-6 text-base font-bold text-white">
             Kembali ke Beranda
           </Link>
         </div>
@@ -279,130 +281,134 @@ function DetailProduk() {
   const isSoldOut = product.stock_status === 'out'
   const whatsAppUrl = whatsAppLink(umkm, `Halo, saya tertarik dengan produk ${product.name} yang ada di aplikasi UMKM RW 09`)
 
+  const hasPoint = Boolean(pointOf(umkm))
+  const sellerMeta = [umkm?.location_detail, umkm?.operating_hours && `Buka ${umkm.operating_hours}`].filter(Boolean).join(' · ')
+
   return (
     <div className="min-h-screen bg-white">
-      <main className="mx-auto max-w-md px-4 pb-32 pt-4">
-        <DetailHeader shareTitle={product.name} />
-
-        {/* ── Judul ─────────────────────────────────────────────────── */}
-        <h1 className="mt-5 text-[1.75rem] font-bold leading-tight tracking-tight text-ink text-balance">{product.name}</h1>
-        {umkm && (
-          <Link to={`/umkm/${umkm.id}`} className="inline-block py-2 text-base text-ink-muted hover:text-forest-700">
-            {umkm.business_name}
-          </Link>
-        )}
-
-        {/* ── Foto di "panggung" mint ───────────────────────────────── */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.97 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-          className="relative mt-5 aspect-square w-full overflow-hidden rounded-[2rem] bg-mint-100"
+      <main className="mx-auto max-w-md pb-28">
+        {/* ── Foto selebar layar ────────────────────────────────────── */}
+        <HeroPhoto
+          photoUrl={product.photo_url}
+          alt={product.name}
+          categoryName={umkm?.category?.name}
+          label={product.name}
+          dimmed={isSoldOut}
         >
-          {product.photo_url ? (
-            <img
-              src={`${BACKEND_ORIGIN}${product.photo_url}`}
-              alt={product.name}
-              className={`h-full w-full object-cover ${isSoldOut ? 'grayscale' : ''}`}
-            />
-          ) : (
-            <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-forest-700/40">
-              <ImageOff className="h-14 w-14" strokeWidth={1.25} aria-hidden="true" />
-              <span className="text-sm font-medium text-ink-muted">Belum ada foto</span>
-            </div>
+          <FloatingTopBar shareTitle={product.name} />
+          {isSoldOut && (
+            <span className="absolute bottom-3 left-3 rounded-md bg-ink/85 px-2.5 py-1 text-sm font-semibold text-white">Stok habis</span>
           )}
+        </HeroPhoto>
 
-          <span
-            className={`absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold ${
-              isSoldOut ? 'bg-ink text-white' : 'bg-white text-forest-700'
-            }`}
-          >
-            {!isSoldOut && <span className="h-2 w-2 rounded-full bg-brand" aria-hidden="true" />}
-            {isSoldOut ? 'Stok habis' : 'Tersedia'}
-          </span>
-        </motion.div>
-
-        {/* ── Kartu harga & rating (menumpang di bawah foto) ────────── */}
-        <div className="relative mx-3 -mt-9 flex items-center justify-between gap-3 rounded-[1.5rem] bg-white px-5 py-4 shadow-[0_10px_30px_-12px_rgba(15,34,9,0.3)]">
-          <div>
-            <p className="text-xs font-medium text-ink-muted">Harga</p>
-            <p className="text-2xl font-bold text-forest-700 tabular-nums">{formatRupiah(product.price)}</p>
+        {/* ── Harga, nama, ringkasan ────────────────────────────────── */}
+        <section className="px-4 pb-4 pt-4">
+          <p className="text-[1.75rem] font-extrabold leading-none tracking-tight text-ink tabular-nums">{formatRupiah(product.price)}</p>
+          <h1 className="mt-2 text-lg leading-snug text-ink text-balance">{product.name}</h1>
+          <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-muted">
+            {avgRating !== null ? (
+              <a href="#ulasan" className="inline-flex items-center gap-1 hover:text-ink">
+                <Star className="h-4 w-4 fill-star text-star" strokeWidth={0} aria-hidden="true" />
+                <span className="font-semibold text-ink tabular-nums">{avgRating.toLocaleString('id-ID', { maximumFractionDigits: 1 })}</span>
+                <span>({reviews.length} ulasan)</span>
+              </a>
+            ) : (
+              <span>Belum ada ulasan</span>
+            )}
+            <span aria-hidden="true">·</span>
+            <span className={isSoldOut ? 'font-semibold text-red-700' : 'font-semibold text-forest-700'}>
+              {isSoldOut ? 'Stok habis' : 'Stok tersedia'}
+            </span>
           </div>
-          {avgRating !== null ? (
-            <a href="#ulasan" className="text-right">
-              <span className="flex items-center justify-end gap-1 text-lg font-bold text-ink tabular-nums">
-                <Star className="h-5 w-5 fill-star text-star" strokeWidth={0} aria-hidden="true" />
-                {avgRating.toFixed(1)}
-              </span>
-              <span className="text-xs text-ink-muted">{reviews.length} ulasan</span>
-            </a>
-          ) : (
-            <span className="rounded-full bg-mint-100 px-3 py-1.5 text-xs font-semibold text-forest-700">Belum ada ulasan</span>
-          )}
-        </div>
-
-        {/* ── Info singkat ──────────────────────────────────────────── */}
-        <ul className="mt-5 flex flex-wrap gap-2">
-          <li className="inline-flex items-center gap-1.5 rounded-full bg-mint-100 px-3 py-2 text-sm font-medium text-forest-800">
-            <Banknote className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
-            Bayar di tempat (COD)
-          </li>
-          {umkm?.location_detail && (
-            <li className="inline-flex items-center gap-1.5 rounded-full bg-mint-100 px-3 py-2 text-sm font-medium text-forest-800">
-              <MapPin className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
-              {umkm.location_detail}
+          <ul className="mt-3 flex flex-wrap gap-2 text-sm">
+            <li className="inline-flex items-center gap-1.5 rounded-md bg-mint-100 px-2.5 py-1 font-medium text-forest-800">
+              <Banknote className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
+              Bayar di tempat
             </li>
-          )}
-        </ul>
+            {hasPoint && (
+              <li>
+                <Link
+                  to={`/peta?usaha=${umkm.id}`}
+                  className="inline-flex items-center gap-1.5 rounded-md bg-mint-100 px-2.5 py-1 font-medium text-forest-800 hover:bg-mint-200"
+                >
+                  <MapPin className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
+                  Lihat di peta
+                </Link>
+              </li>
+            )}
+          </ul>
+        </section>
+
+        <SectionGap />
 
         {/* ── Penjual ───────────────────────────────────────────────── */}
         {umkm && (
-          <Link
-            to={`/umkm/${umkm.id}`}
-            className="mt-5 flex items-center gap-3 rounded-[1.5rem] bg-mint-100/70 p-3 transition-colors hover:bg-mint-100"
-          >
-            <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white">
-              {umkm.photo_url ? (
-                <img src={`${BACKEND_ORIGIN}${umkm.photo_url}`} alt="" className="h-full w-full object-cover" />
-              ) : (
-                createElement(iconForCategory(umkm.category?.name), {
-                  className: 'h-6 w-6 text-forest-700',
-                  strokeWidth: 1.75,
-                  'aria-hidden': true,
-                })
-              )}
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-base font-semibold text-ink">{umkm.business_name}</span>
-              <span className="block text-sm text-ink-muted">Lihat semua produk</span>
-            </span>
-            <ChevronRight className="h-5 w-5 shrink-0 text-forest-800" strokeWidth={2} aria-hidden="true" />
-          </Link>
+          <>
+            <Link to={`/umkm/${umkm.id}`} className="flex items-center gap-3 px-4 py-4 transition-colors hover:bg-mint-50">
+              <SellerAvatar umkm={umkm} />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-base font-bold text-ink">{umkm.business_name}</span>
+                <span className="block truncate text-sm text-ink-muted">{sellerMeta || 'Usaha warga RW 09'}</span>
+              </span>
+              <span className="inline-flex h-9 shrink-0 items-center gap-0.5 rounded-lg border border-forest-600 px-3 text-sm font-semibold text-forest-700">
+                Kunjungi
+                <ChevronRight className="h-4 w-4" strokeWidth={2.25} aria-hidden="true" />
+              </span>
+            </Link>
+            <SectionGap />
+          </>
         )}
 
+        {/* ── Rincian ───────────────────────────────────────────────── */}
+        <section className="px-4 py-4">
+          <h2 className="text-base font-bold text-ink">Rincian</h2>
+          <dl className="mt-1 divide-y divide-mint-200">
+            {umkm?.category && <InfoRow label="Kategori">{umkm.category.name}</InfoRow>}
+            <InfoRow label="Pembayaran">Tunai di tempat (COD)</InfoRow>
+            <InfoRow label="Stok">{isSoldOut ? 'Sedang habis' : 'Tersedia'}</InfoRow>
+            {umkm?.location_detail && <InfoRow label="Lokasi">{umkm.location_detail}</InfoRow>}
+          </dl>
+        </section>
+
+        <SectionGap />
+
         {/* ── Ulasan ────────────────────────────────────────────────── */}
-        <section id="ulasan" className="mt-8 scroll-mt-4">
-          <h2 className="text-xl font-bold text-ink">Ulasan tetangga</h2>
+        <section id="ulasan" aria-labelledby="judul-ulasan" className="scroll-mt-4 px-4 py-4">
+          <h2 id="judul-ulasan" className="text-base font-bold text-ink">
+            Ulasan tetangga
+          </h2>
+
+          {avgRating !== null && (
+            <div className="mt-3 flex items-center gap-3">
+              <span className="text-4xl font-extrabold leading-none text-ink tabular-nums">
+                {avgRating.toLocaleString('id-ID', { maximumFractionDigits: 1 })}
+              </span>
+              <span>
+                <StarDisplay rating={Math.round(avgRating)} />
+                <span className="mt-1 block text-sm text-ink-muted">{reviews.length} ulasan</span>
+              </span>
+            </div>
+          )}
 
           <div className="mt-4">
             {!isLoggedIn ? (
-              <p className="rounded-[1.5rem] bg-mint-100/70 px-5 py-4 text-sm text-ink">
+              <p className="rounded-xl bg-mint-50 px-4 py-3 text-[0.9375rem] text-ink">
                 <Link to="/login" className="font-semibold text-forest-700 underline underline-offset-4">
                   Masuk
                 </Link>{' '}
-                dulu untuk memberi ulasan.
+                dulu untuk menulis ulasan.
               </p>
             ) : product.is_own_product ? (
-              <p className="rounded-[1.5rem] bg-mint-100/70 px-5 py-4 text-sm text-ink">
+              <p className="rounded-xl bg-mint-50 px-4 py-3 text-[0.9375rem] text-ink">
                 Ini produkmu sendiri. Ulasan datang dari tetangga yang membelinya.
               </p>
             ) : hasReviewed || reviews.some((review) => review.is_mine) ? (
-              <p className="rounded-[1.5rem] bg-mint-100/70 px-5 py-4 text-sm font-medium text-forest-800">
+              <p className="rounded-xl bg-mint-50 px-4 py-3 text-[0.9375rem] font-medium text-forest-800">
                 {reviewSuccess ? 'Terima kasih! Ulasanmu sudah terkirim.' : 'Kamu sudah memberi ulasan untuk produk ini.'}
               </p>
             ) : (
-              <form onSubmit={handleSubmitReview} className="rounded-[1.5rem] bg-mint-100/70 p-4">
-                <p className="text-sm font-semibold text-ink">Bagaimana pengalamanmu?</p>
+              <form onSubmit={handleSubmitReview} className="rounded-xl border border-mint-200 p-4">
+                <p className="text-[0.9375rem] font-semibold text-ink">Bagaimana pengalamanmu?</p>
                 <div className="mt-2">
                   <StarInput value={reviewRating} onChange={setReviewRating} />
                   {reviewFieldErrors.rating && <p className="mt-1 text-sm text-red-700">{reviewFieldErrors.rating}</p>}
@@ -417,7 +423,7 @@ function DetailProduk() {
                   value={reviewComment}
                   onChange={(e) => setReviewComment(e.target.value)}
                   placeholder="Ceritakan pengalamanmu dengan produk ini"
-                  className="mt-1.5 w-full resize-none rounded-2xl bg-white px-4 py-3 text-base text-ink placeholder:text-ink-muted focus:outline-none focus-visible:outline-2 focus-visible:outline-forest-600"
+                  className="mt-1.5 w-full resize-none rounded-lg border border-mint-300 bg-white px-3 py-2.5 text-base text-ink placeholder:text-ink-muted focus:border-forest-600 focus:outline-none"
                 />
                 {reviewFieldErrors.comment && <p className="mt-1 text-sm text-red-700">{reviewFieldErrors.comment}</p>}
                 {reviewError && <p className="mt-2 text-sm text-red-700">{reviewError}</p>}
@@ -425,7 +431,7 @@ function DetailProduk() {
                 <button
                   type="submit"
                   disabled={reviewSubmitting}
-                  className="mt-3 h-12 w-full rounded-full bg-forest-800 text-base font-semibold text-white transition-colors hover:bg-forest-900 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="mt-3 h-11 w-full rounded-lg bg-forest-700 text-base font-semibold text-white transition-colors hover:bg-forest-800 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {reviewSubmitting ? 'Mengirim…' : 'Kirim ulasan'}
                 </button>
@@ -434,10 +440,7 @@ function DetailProduk() {
           </div>
 
           {reviews.length === 0 ? (
-            <div className="py-8 text-center">
-              <MessageSquareText className="mx-auto h-9 w-9 text-forest-700/35" strokeWidth={1.5} aria-hidden="true" />
-              <p className="mt-2 text-sm text-ink-muted">Belum ada ulasan. Jadilah yang pertama.</p>
-            </div>
+            <p className="mt-4 text-[0.9375rem] text-ink-muted">Belum ada ulasan. Jadilah yang pertama.</p>
           ) : (
             <ul className="mt-2 divide-y divide-mint-200">
               {reviews.map((review) => (
@@ -459,53 +462,19 @@ function DetailProduk() {
         </section>
       </main>
 
-      {/* ── Bar aksi menempel: favorit + WhatsApp ───────────────────── */}
-      <div className="fixed inset-x-0 bottom-0 z-50 bg-white px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_-16px_rgba(15,34,9,0.35)]">
-        <div className="mx-auto flex max-w-md items-center gap-3">
-          <motion.button
-            type="button"
-            onClick={handleToggleFavorite}
-            whileTap={{ scale: 0.88 }}
-            aria-pressed={isFavorited}
-            aria-label={isFavorited ? 'Hapus dari favorit' : 'Simpan ke favorit'}
-            className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-mint-100"
+      <ActionBar
+        whatsAppUrl={whatsAppUrl}
+        label="Chat penjual"
+        favorite={{ isOn: isFavorited, onToggle: handleToggleFavorite }}
+        fallback={
+          <Link
+            to={umkm ? `/umkm/${umkm.id}` : '/'}
+            className="flex h-12 flex-1 items-center justify-center rounded-xl border border-forest-600 text-base font-bold text-forest-700"
           >
-            <motion.span
-              key={isFavorited ? 'on' : 'off'}
-              initial={{ scale: isFavorited ? 0.5 : 1 }}
-              animate={{ scale: 1 }}
-              transition={{ type: 'spring', stiffness: 600, damping: 18 }}
-              className="flex"
-            >
-              <Heart
-                className={`h-6 w-6 ${isFavorited ? 'fill-red-500 text-red-500' : 'text-forest-900'}`}
-                strokeWidth={isFavorited ? 0 : 2}
-                aria-hidden="true"
-              />
-            </motion.span>
-          </motion.button>
-
-          {whatsAppUrl ? (
-            <motion.a
-              href={whatsAppUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              whileTap={{ scale: 0.97 }}
-              className="flex h-14 flex-1 items-center justify-center gap-2 rounded-2xl bg-forest-800 text-base font-semibold text-white transition-colors hover:bg-forest-900"
-            >
-              <WhatsAppIcon className="h-5 w-5 text-white" />
-              Pesan lewat WhatsApp
-            </motion.a>
-          ) : (
-            <Link
-              to={umkm ? `/umkm/${umkm.id}` : '/'}
-              className="flex h-14 flex-1 items-center justify-center rounded-2xl bg-forest-800 text-base font-semibold text-white"
-            >
-              Lihat toko penjual
-            </Link>
-          )}
-        </div>
-      </div>
+            Lihat usaha penjual
+          </Link>
+        }
+      />
     </div>
   )
 }

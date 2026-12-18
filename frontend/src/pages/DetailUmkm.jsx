@@ -1,11 +1,14 @@
-import { useState, useEffect, createElement } from 'react'
+import { useState, useEffect, lazy, Suspense } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { motion } from 'motion/react'
-import { Star, Clock, MapPin, ImageOff, Store } from 'lucide-react'
-import apiClient, { BACKEND_ORIGIN } from '../api/client'
-import DetailHeader from '../components/DetailHeader'
-import WhatsAppIcon from '../components/WhatsAppIcon'
-import { formatRupiah, whatsAppLink, iconForCategory } from '../lib/format'
+import { Star, Store, Navigation, LocateFixed, Map as MapIcon } from 'lucide-react'
+import apiClient from '../api/client'
+import { FloatingTopBar, HeroPhoto, SectionGap, SellerAvatar, ActionBar } from '../components/DetailParts'
+import ProductCard from '../components/ProductCard'
+import { whatsAppLink } from '../lib/format'
+import { pointOf, distanceInMeters, formatDistance, directionsUrl, useUserPosition } from '../lib/geo'
+
+const StaticPinMap = lazy(() => import('../components/MapView').then((module) => ({ default: module.StaticPinMap })))
 
 const gridVariants = {
   hidden: {},
@@ -13,70 +16,87 @@ const gridVariants = {
 }
 
 const gridItemVariants = {
-  hidden: { opacity: 0, y: 14 },
-  shown: { opacity: 1, y: 0, transition: { duration: 0.4, ease: [0.16, 1, 0.3, 1] } },
+  hidden: { opacity: 0, y: 12 },
+  shown: { opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.16, 1, 0.3, 1] } },
 }
 
-function ProductCard({ product }) {
-  const isSoldOut = product.stock_status === 'out'
-
+// Ringkasan angka di bawah nama usaha: rating, jumlah produk, jam buka
+function Stat({ value, label }) {
   return (
-    <motion.div whileTap={{ scale: 0.97 }} className="h-full">
-      <Link to={`/produk/${product.id}`} className="flex h-full flex-col rounded-[var(--radius-card)] bg-mint-100/70 p-2">
-        <div className="relative aspect-square w-full overflow-hidden rounded-[1.125rem] bg-white">
-          {product.photo_url ? (
-            <img
-              src={`${BACKEND_ORIGIN}${product.photo_url}`}
-              alt={product.name}
-              loading="lazy"
-              className={`h-full w-full object-cover ${isSoldOut ? 'grayscale' : ''}`}
-            />
-          ) : (
-            <div className="flex h-full w-full items-center justify-center">
-              <ImageOff className="h-9 w-9 text-forest-700/30" strokeWidth={1.5} aria-hidden="true" />
-            </div>
-          )}
-          {isSoldOut && (
-            <span className="absolute bottom-2 left-2 rounded-full bg-ink px-2.5 py-1 text-xs font-semibold text-white">
-              Stok habis
-            </span>
-          )}
-        </div>
-        <div className="flex flex-1 flex-col px-1.5 pb-1.5 pt-2.5">
-          <h3 className="line-clamp-2 text-[0.9375rem] font-semibold leading-snug text-ink">{product.name}</h3>
-          <p className="mt-auto pt-2 text-base font-bold text-forest-600 tabular-nums">{formatRupiah(product.price)}</p>
-        </div>
-      </Link>
-    </motion.div>
+    <div className="flex min-w-0 flex-1 flex-col-reverse px-2 text-center">
+      <dt className="mt-0.5 text-xs text-ink-muted">{label}</dt>
+      <dd className="text-[0.9375rem] font-bold leading-tight text-ink tabular-nums">{value}</dd>
+    </div>
   )
 }
 
-function InfoTile({ Icon, label, value }) {
+// Peta kecil letak usaha, jarak dari warga, dan tombol petunjuk jalan
+function LocationSection({ umkm, point }) {
+  const { position, isLocating, error, locate } = useUserPosition()
+
   return (
-    <div className="flex min-w-0 flex-1 items-center gap-3 rounded-[1.25rem] bg-mint-100/70 p-3">
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white">
-        <Icon className="h-5 w-5 text-forest-700" strokeWidth={2} aria-hidden="true" />
-      </span>
-      <span className="min-w-0">
-        <span className="block text-xs font-medium text-ink-muted">{label}</span>
-        <span className="block truncate text-sm font-semibold text-ink tabular-nums">{value}</span>
-      </span>
-    </div>
+    <section aria-labelledby="letak" className="px-4 py-4">
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 id="letak" className="text-base font-bold text-ink">
+          Letak usaha
+        </h2>
+        {position ? (
+          <span className="text-sm text-ink-muted">
+            <span className="font-bold text-ink tabular-nums">{formatDistance(distanceInMeters(position, point))}</span> dari posisimu
+          </span>
+        ) : (
+          <button
+            type="button"
+            onClick={locate}
+            disabled={isLocating}
+            className="-my-2 inline-flex h-10 items-center gap-1.5 text-sm font-semibold text-forest-700 disabled:opacity-70"
+          >
+            <LocateFixed className="h-4 w-4" strokeWidth={2.25} aria-hidden="true" />
+            {isLocating ? 'Mencari posisimu…' : 'Hitung jarak'}
+          </button>
+        )}
+      </div>
+      {error && <p className="mt-1 text-sm text-red-700">{error}</p>}
+
+      <div className="relative isolate mt-3 h-40 w-full overflow-hidden rounded-xl border border-mint-200">
+        <Suspense fallback={<div className="h-full w-full animate-pulse bg-mint-100" />}>
+          <StaticPinMap point={point} />
+        </Suspense>
+      </div>
+
+      <div className="mt-3 flex gap-2.5">
+        <Link
+          to={`/peta?usaha=${umkm.id}`}
+          className="inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-lg border border-forest-600 text-sm font-semibold text-forest-700 transition-colors hover:bg-mint-50"
+        >
+          <MapIcon className="h-4 w-4" strokeWidth={2.25} aria-hidden="true" />
+          Lihat di peta
+        </Link>
+        <a
+          href={directionsUrl(point)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-lg border border-forest-600 text-sm font-semibold text-forest-700 transition-colors hover:bg-mint-50"
+        >
+          <Navigation className="h-4 w-4" strokeWidth={2.25} aria-hidden="true" />
+          Arahkan
+        </a>
+      </div>
+    </section>
   )
 }
 
 function DetailSkeleton() {
   return (
     <div className="min-h-screen bg-white" aria-busy="true">
-      <main className="mx-auto max-w-md px-4 pt-4">
-        <div className="flex justify-between">
-          <div className="h-12 w-12 animate-pulse rounded-2xl bg-mint-100" />
-          <div className="h-12 w-12 animate-pulse rounded-2xl bg-mint-100" />
+      <div className="mx-auto max-w-md">
+        <div className="h-32 w-full animate-pulse bg-mint-100" />
+        <div className="px-4">
+          <div className="-mt-10 h-20 w-20 rounded-full border-4 border-white bg-mint-100" />
+          <div className="mt-3 h-7 w-2/3 animate-pulse rounded-md bg-mint-100" />
+          <div className="mt-2 h-4 w-1/2 animate-pulse rounded-md bg-mint-100" />
         </div>
-        <div className="mt-5 aspect-[16/10] w-full animate-pulse rounded-[2rem] bg-mint-100" />
-        <div className="mt-5 h-8 w-3/4 animate-pulse rounded-full bg-mint-100" />
-        <div className="mt-3 h-4 w-1/2 animate-pulse rounded-full bg-mint-100" />
-      </main>
+      </div>
     </div>
   )
 }
@@ -111,10 +131,10 @@ function DetailUmkm() {
   if (error || !umkm) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-white px-4">
-        <div className="w-full max-w-sm rounded-[var(--radius-card)] bg-mint-100/70 px-6 py-10 text-center">
+        <div className="w-full max-w-sm text-center">
           <Store className="mx-auto h-10 w-10 text-forest-700/40" strokeWidth={1.5} aria-hidden="true" />
           <p className="mt-3 text-base font-semibold text-ink">{error || 'Usaha ini tidak ditemukan.'}</p>
-          <Link to="/" className="mt-5 inline-block rounded-full bg-forest-800 px-6 py-3 text-sm font-semibold text-white">
+          <Link to="/" className="mt-5 inline-flex h-12 items-center rounded-xl bg-forest-700 px-6 text-base font-bold text-white">
             Kembali ke Beranda
           </Link>
         </div>
@@ -125,102 +145,86 @@ function DetailUmkm() {
   const products = [...(umkm.products || [])].sort((a, b) => (a.stock_status === 'out') - (b.stock_status === 'out'))
   const reviewCount = umkm.reviews_count ?? 0
   const avgRating = parseFloat(umkm.reviews_avg_rating)
+  const hasRating = reviewCount > 0 && !isNaN(avgRating)
+  const point = pointOf(umkm)
   const whatsAppUrl = whatsAppLink(umkm, `Halo, saya tertarik dengan ${umkm.business_name} yang ada di aplikasi UMKM RW 09`)
+  const meta = [umkm.category?.name, umkm.location_detail].filter(Boolean).join(' · ')
 
   return (
     <div className="min-h-screen bg-white">
-      <main className={`mx-auto max-w-md px-4 pt-4 ${whatsAppUrl ? 'pb-32' : 'pb-10'}`}>
-        <DetailHeader shareTitle={umkm.business_name} />
-
-        {/* ── Foto usaha ────────────────────────────────────────────── */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.97 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-          className="relative mt-5 aspect-[16/10] w-full overflow-hidden rounded-[2rem] bg-mint-100"
-        >
-          {umkm.photo_url ? (
-            <img src={`${BACKEND_ORIGIN}${umkm.photo_url}`} alt={umkm.business_name} className="h-full w-full object-cover" />
-          ) : (
-            <div className="flex h-full w-full items-center justify-center">
-              {createElement(iconForCategory(umkm.category?.name), {
-                className: 'h-16 w-16 text-forest-700/35',
-                strokeWidth: 1.25,
-                'aria-hidden': true,
-              })}
-            </div>
-          )}
-          {umkm.is_featured && (
-            <span className="absolute left-4 top-4 rounded-full bg-forest-900 px-3 py-1.5 text-sm font-semibold text-white">
-              Sorotan
-            </span>
-          )}
-        </motion.div>
-
-        {/* ── Nama, kategori, rating ────────────────────────────────── */}
-        <h1 className="mt-5 text-[1.75rem] font-bold leading-tight tracking-tight text-ink text-balance">{umkm.business_name}</h1>
-        <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-base">
-          {umkm.category && <span className="text-ink-muted">{umkm.category.name}</span>}
-          {umkm.category && <span className="text-ink-muted" aria-hidden="true">·</span>}
-          {reviewCount > 0 && !isNaN(avgRating) ? (
-            <span className="flex items-center gap-1">
-              <Star className="h-4 w-4 fill-star text-star" strokeWidth={0} aria-hidden="true" />
-              <span className="font-semibold text-ink tabular-nums">{avgRating.toFixed(1)}</span>
-              <span className="text-ink-muted">({reviewCount} ulasan)</span>
-            </span>
-          ) : (
-            <span className="rounded-full bg-mint-100 px-2.5 py-0.5 text-sm font-semibold text-forest-700">Baru</span>
-          )}
-        </div>
-
-        {umkm.description && <p className="mt-3 text-base leading-relaxed text-ink">{umkm.description}</p>}
-
-        {/* ── Jam buka & lokasi ─────────────────────────────────────── */}
-        {(umkm.operating_hours || umkm.location_detail) && (
-          <div className="mt-5 flex gap-2">
-            {umkm.operating_hours && <InfoTile Icon={Clock} label="Jam buka" value={umkm.operating_hours} />}
-            {umkm.location_detail && <InfoTile Icon={MapPin} label="Lokasi" value={umkm.location_detail} />}
+      <main className={`mx-auto max-w-md ${whatsAppUrl ? 'pb-28' : 'pb-10'}`}>
+        {/* ── Sampul ────────────────────────────────────────────────── */}
+        {umkm.photo_url ? (
+          <HeroPhoto photoUrl={umkm.photo_url} alt={umkm.business_name} aspect="aspect-[16/9]">
+            <FloatingTopBar shareTitle={umkm.business_name} />
+          </HeroPhoto>
+        ) : (
+          <div className="relative h-32 w-full bg-forest-800">
+            <FloatingTopBar shareTitle={umkm.business_name} />
           </div>
         )}
 
-        {/* ── Produk ────────────────────────────────────────────────── */}
-        <section className="mt-8">
-          <div className="mb-3 flex items-baseline justify-between">
-            <h2 className="text-xl font-bold text-ink">Produk</h2>
-            {products.length > 0 && <span className="text-sm text-ink-muted tabular-nums">{products.length} produk</span>}
+        {/* ── Profil penjual ────────────────────────────────────────── */}
+        <section className="px-4 pb-4">
+          <div className="flex items-end justify-between gap-3">
+            <SellerAvatar umkm={umkm} size="h-20 w-20" textSize="text-2xl" className="relative -mt-10 border-4 border-white" />
+            {umkm.is_featured && (
+              <span className="mb-1 rounded-md bg-mint-100 px-2.5 py-1 text-xs font-semibold text-forest-800">Sorotan RW</span>
+            )}
           </div>
+          <h1 className="mt-3 text-2xl font-extrabold leading-tight tracking-tight text-ink text-balance">{umkm.business_name}</h1>
+          {meta && <p className="mt-1 text-[0.9375rem] text-ink-muted">{meta}</p>}
+          {umkm.description && <p className="mt-3 max-w-[65ch] text-base leading-relaxed text-ink">{umkm.description}</p>}
+
+          <dl className="mt-4 flex divide-x divide-mint-200 rounded-xl border border-mint-200 py-3">
+            <Stat
+              value={
+                hasRating ? (
+                  <span className="inline-flex items-center gap-1">
+                    <Star className="h-4 w-4 fill-star text-star" strokeWidth={0} aria-hidden="true" />
+                    {avgRating.toLocaleString('id-ID', { maximumFractionDigits: 1 })}
+                  </span>
+                ) : (
+                  'Baru'
+                )
+              }
+              label={hasRating ? `${reviewCount} ulasan` : 'belum diulas'}
+            />
+            <Stat value={products.length} label="produk" />
+            <Stat value={umkm.operating_hours?.replace(/\s*-\s*/, '–') || '-'} label="jam buka" />
+          </dl>
+        </section>
+
+        <SectionGap />
+
+        {/* ── Produk ────────────────────────────────────────────────── */}
+        <section aria-labelledby="produk" className="px-4 py-4">
+          <h2 id="produk" className="text-base font-bold text-ink">
+            Semua produk
+          </h2>
 
           {products.length === 0 ? (
-            <p className="rounded-[var(--radius-card)] bg-mint-100/70 px-5 py-6 text-center text-sm text-ink-muted">
-              Usaha ini belum menambahkan produk.
-            </p>
+            <p className="mt-3 text-[0.9375rem] text-ink-muted">Usaha ini belum menambahkan produk. Tanyakan langsung lewat WhatsApp.</p>
           ) : (
-            <motion.ul variants={gridVariants} initial="hidden" animate="shown" className="grid grid-cols-2 gap-3">
+            <motion.ul variants={gridVariants} initial="hidden" animate="shown" className="mt-3 grid grid-cols-2 gap-2.5">
               {products.map((product) => (
                 <motion.li key={product.id} variants={gridItemVariants}>
-                  <ProductCard product={product} />
+                  <ProductCard product={product} showSeller={false} />
                 </motion.li>
               ))}
             </motion.ul>
           )}
         </section>
+
+        {point && (
+          <>
+            <SectionGap />
+            <LocationSection umkm={umkm} point={point} />
+          </>
+        )}
       </main>
 
-      {/* ── Tombol WhatsApp menempel ────────────────────────────────── */}
-      {whatsAppUrl && (
-        <div className="fixed inset-x-0 bottom-0 z-50 bg-white px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_-16px_rgba(15,34,9,0.35)]">
-          <motion.a
-            href={whatsAppUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            whileTap={{ scale: 0.97 }}
-            className="mx-auto flex h-14 max-w-md items-center justify-center gap-2 rounded-2xl bg-forest-800 text-base font-semibold text-white transition-colors hover:bg-forest-900"
-          >
-            <WhatsAppIcon className="h-5 w-5 text-white" />
-            Hubungi lewat WhatsApp
-          </motion.a>
-        </div>
-      )}
+      {whatsAppUrl && <ActionBar whatsAppUrl={whatsAppUrl} label="Chat penjual" />}
     </div>
   )
 }

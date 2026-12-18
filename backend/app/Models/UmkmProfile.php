@@ -31,6 +31,8 @@ class UmkmProfile extends Model
         'description',
         'operating_hours',
         'location_detail',
+        'latitude',
+        'longitude',
         'show_contact',
         'is_featured',
         'featured_until',
@@ -48,6 +50,8 @@ class UmkmProfile extends Model
             'show_contact' => 'boolean',
             'is_featured' => 'boolean',
             'featured_until' => 'date',
+            'latitude' => 'float',
+            'longitude' => 'float',
         ];
     }
 

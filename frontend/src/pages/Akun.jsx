@@ -6,6 +6,7 @@ import apiClient, { BACKEND_ORIGIN } from '../api/client'
 import { formatRupiah } from '../lib/format'
 import { parseDateOnly, startOfToday, daysUntilLabel, MONTHS_SHORT } from '../lib/date'
 import BottomNav from '../components/BottomNav'
+import { PageHeader } from '../components/DetailParts'
 import WelcomeScreen from '../components/WelcomeScreen'
 import WhatsAppIcon from '../components/WhatsAppIcon'
 import { Cloud } from '../components/NeighbourhoodScene'
@@ -77,7 +78,7 @@ function ProfileCard({ user, onLogout, isLoggingOut }) {
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-      className="overflow-hidden rounded-[2rem] bg-white shadow-[0_18px_44px_-24px_rgba(15,34,9,0.45)] ring-1 ring-mint-200"
+      className="overflow-hidden rounded-xl bg-white shadow-[0_18px_44px_-24px_rgba(15,34,9,0.45)] ring-1 ring-mint-200"
     >
       {/* Sampul langit */}
       <div className="relative h-36 overflow-hidden bg-[linear-gradient(180deg,#d4f2c8_0%,#eaf8e4_100%)]">
@@ -106,7 +107,7 @@ function ProfileCard({ user, onLogout, isLoggingOut }) {
           {user.name ? user.name.charAt(0).toUpperCase() : '?'}
         </span>
         <span className="mb-1 flex flex-col items-end gap-1">
-          <span className="rounded-full bg-forest-800 px-3 py-1 text-xs font-semibold text-white">
+          <span className="rounded-lg bg-forest-700 px-3 py-1 text-xs font-semibold text-white">
             {ROLE_LABELS[user.role] ?? user.role}
           </span>
           {joined && <span className="text-xs text-ink-muted">Bergabung {joined}</span>}
@@ -165,7 +166,7 @@ function NextEventCard({ event }) {
     <motion.div whileTap={{ scale: 0.985 }}>
       <Link
         to={`/acara/${event.id}`}
-        className="flex items-center gap-4 rounded-[1.5rem] bg-[radial-gradient(120%_140%_at_100%_50%,#28d508_0%,#178507_40%,#0c5205_80%,#083a04_100%)] p-3 pr-4"
+        className="flex items-center gap-4 rounded-xl bg-forest-700 p-3 pr-4"
       >
         <span aria-hidden="true" className="flex w-14 shrink-0 flex-col overflow-hidden rounded-xl bg-white text-center">
           <span className="bg-forest-700 py-0.5 text-[0.6875rem] font-bold tracking-wide text-white">{MONTHS_SHORT[event.date.getMonth()]}</span>
@@ -184,7 +185,7 @@ function NextEventCard({ event }) {
 function FavoriteThumb({ product }) {
   return (
     <motion.li whileTap={{ scale: 0.96 }} className="w-32 shrink-0 snap-start">
-      <Link to={`/produk/${product.id}`} className="block rounded-[1.25rem] bg-mint-100/70 p-1.5">
+      <Link to={`/produk/${product.id}`} className="block rounded-xl border border-mint-200 bg-white p-1.5">
         <span className="block aspect-square overflow-hidden rounded-2xl bg-white">
           {product.photo_url ? (
             <img src={`${BACKEND_ORIGIN}${product.photo_url}`} alt={product.name} loading="lazy" className="h-full w-full object-cover" />
@@ -231,8 +232,8 @@ function AccountExtras() {
   if (!data.isLoaded) {
     return (
       <div aria-hidden="true" className="mt-6 space-y-3">
-        <div className="h-20 animate-pulse rounded-[1.5rem] bg-mint-100" />
-        <div className="h-44 animate-pulse rounded-[1.5rem] bg-mint-100" />
+        <div className="h-20 animate-pulse rounded-xl bg-mint-100" />
+        <div className="h-44 animate-pulse rounded-xl bg-mint-100" />
       </div>
     )
   }
@@ -262,7 +263,7 @@ function AccountExtras() {
             ))}
           </ul>
         ) : (
-          <div className="flex items-center gap-4 rounded-[1.5rem] bg-mint-100/70 p-4">
+          <div className="flex items-center gap-4 rounded-xl border border-mint-200 bg-white p-4">
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white">
               <Heart className="h-6 w-6 text-forest-700" strokeWidth={2} aria-hidden="true" />
             </span>
@@ -275,7 +276,7 @@ function AccountExtras() {
         {data.favorites.length === 0 && (
           <Link
             to="/"
-            className="mt-3 flex h-12 items-center justify-center gap-1.5 rounded-full bg-forest-800 text-base font-semibold text-white transition-colors hover:bg-forest-900"
+            className="mt-3 flex h-12 items-center justify-center gap-1.5 rounded-lg bg-forest-700 text-base font-semibold text-white transition-colors hover:bg-forest-800"
           >
             Jelajahi produk tetangga
             <ArrowRight className="h-4 w-4" strokeWidth={2.25} aria-hidden="true" />
@@ -331,13 +332,13 @@ function Akun() {
 
   return (
     <div className="min-h-screen bg-white">
-      <main className="mx-auto max-w-md px-4 pb-36 pt-8">
-        <h1 className="text-[1.75rem] font-bold leading-tight tracking-tight text-ink">Akun</h1>
+      <PageHeader title="Akun" />
+      <main className="mx-auto max-w-md px-4 pb-36 pt-2">
 
         {isLoading && (
           <div aria-hidden="true" className="mt-6 space-y-3">
-            <div className="h-28 animate-pulse rounded-[1.75rem] bg-mint-100" />
-            <div className="h-40 animate-pulse rounded-[1.5rem] bg-mint-100" />
+            <div className="h-28 animate-pulse rounded-xl bg-mint-100" />
+            <div className="h-40 animate-pulse rounded-xl bg-mint-100" />
           </div>
         )}
 

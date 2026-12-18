@@ -32,6 +32,9 @@
   /* Aksen: hanya untuk bintang rating */
   --color-star: #e09b12;
 
+  /* Pemisah antarbagian halaman detail (gaya marketplace) */
+  --color-sheet: #f1f3f0;
+
   --radius-card: 1.5rem;
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -70,4 +73,57 @@
   &::-webkit-scrollbar {
     display: none;
   }
+}
+
+/* ── Peta ─────────────────────────────────────────────────────────────── */
+/* Pin usaha: tetes hijau (kotak bersudut yang diputar 45°) dengan titik putih */
+.umkm-pin {
+  position: relative;
+  display: block;
+}
+
+.umkm-pin::before {
+  content: "";
+  position: absolute;
+  inset: 8%;
+  border-radius: 50% 50% 50% 0;
+  background: var(--color-forest-600);
+  border: 3px solid #ffffff;
+  box-shadow: 0 6px 14px -6px rgba(15, 34, 9, 0.6);
+  transform: rotate(-45deg);
+}
+
+.umkm-pin--active::before {
+  background: var(--color-forest-900);
+}
+
+.umkm-pin > span {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  width: 28%;
+  height: 28%;
+  border-radius: 9999px;
+  background: #ffffff;
+  transform: translate(-50%, -50%);
+}
+
+/* Posisi warga: titik biru-hijau dengan lingkar lembut */
+.user-dot {
+  display: block;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: #1a73e8;
+  border: 4px solid #ffffff;
+  box-shadow: 0 0 0 6px rgba(26, 115, 232, 0.22), 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+.leaflet-container {
+  font-family: var(--font-sans);
+  background: var(--color-mint-100);
+}
+
+.leaflet-control-attribution {
+  font-size: 10px;
 }

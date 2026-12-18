@@ -151,7 +151,7 @@ function Register() {
           error={fieldErrors.password}
         />
         <div>
-          <label htmlFor="accept_privacy" className="flex cursor-pointer items-start gap-3 rounded-[1.25rem] bg-mint-100 p-4 text-sm text-ink">
+          <label htmlFor="accept_privacy" className="flex cursor-pointer items-start gap-3 rounded-lg bg-mint-50 p-3.5 text-sm text-ink ring-1 ring-mint-200">
             <input
               id="accept_privacy"
               type="checkbox"

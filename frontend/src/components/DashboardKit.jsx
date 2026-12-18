@@ -13,18 +13,21 @@ export function TopBar({ title, subtitle, fallbackPath = '/akun' }) {
   }
 
   return (
-    <header className="flex items-start gap-3">
-      <button
-        type="button"
-        onClick={goBack}
-        aria-label="Kembali"
-        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-mint-100 text-forest-900 transition-colors hover:bg-mint-200"
-      >
-        <ArrowLeft className="h-5 w-5" strokeWidth={2.25} aria-hidden="true" />
-      </button>
-      <div className="min-w-0 pt-0.5">
-        <h1 className="text-[1.625rem] font-bold leading-tight tracking-tight text-ink">{title}</h1>
-        {subtitle && <p className="mt-0.5 text-base text-ink-muted">{subtitle}</p>}
+    // Dipasang di dalam <main> ber-padding: margin negatif membuatnya selebar layar
+    <header className="sticky top-0 z-40 -mx-4 -mt-4 mb-4 bg-forest-700 px-2 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
+      <div className="flex items-center gap-1.5">
+        <button
+          type="button"
+          onClick={goBack}
+          aria-label="Kembali"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-white transition-colors hover:bg-forest-800"
+        >
+          <ArrowLeft className="h-6 w-6" strokeWidth={2.25} aria-hidden="true" />
+        </button>
+        <div className="min-w-0">
+          <h1 className="truncate text-xl font-bold leading-tight text-white">{title}</h1>
+          {subtitle && <p className="truncate text-sm text-mint-100">{subtitle}</p>}
+        </div>
       </div>
     </header>
   )
@@ -53,9 +56,9 @@ export function Switch({ checked, onChange, label, disabled = false }) {
 export function PhotoPicker({ id, label, preview, onPick, onClear, aspect = 'aspect-[4/3]', hint = 'JPG, PNG, atau WebP. Foto besar dikecilkan otomatis.' }) {
   return (
     <div>
-      <span className="block text-sm font-medium text-ink-muted">{label}</span>
+      <span className="block text-sm font-semibold text-ink">{label}</span>
       {preview ? (
-        <div className={`relative mt-2 w-full overflow-hidden rounded-[1.25rem] bg-mint-100 ${aspect}`}>
+        <div className={`relative mt-2 w-full overflow-hidden rounded-xl bg-mint-100 ${aspect}`}>
           <img src={preview} alt="Pratinjau foto" className="h-full w-full object-cover" />
           <button
             type="button"
@@ -69,9 +72,9 @@ export function PhotoPicker({ id, label, preview, onPick, onClear, aspect = 'asp
       ) : (
         <label
           htmlFor={id}
-          className={`mt-2 flex w-full cursor-pointer flex-col items-center justify-center rounded-[1.25rem] border-2 border-dashed border-mint-300 bg-mint-50 text-center transition-colors hover:border-forest-600 hover:bg-mint-100 ${aspect}`}
+          className={`mt-2 flex w-full cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-mint-300 bg-mint-50 text-center transition-colors hover:border-forest-600 hover:bg-mint-100 ${aspect}`}
         >
-          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-forest-800">
+          <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-forest-700">
             <Camera className="h-6 w-6 text-white" strokeWidth={2} aria-hidden="true" />
           </span>
           <span className="mt-2 text-base font-semibold text-ink">Pilih foto</span>
@@ -120,16 +123,16 @@ export function BottomSheet({ title, onClose, children }) {
         animate={{ y: 0 }}
         exit={{ y: '100%' }}
         transition={{ type: 'spring', stiffness: 320, damping: 34 }}
-        className="relative max-h-[92svh] w-full max-w-md overflow-y-auto rounded-t-[2rem] bg-white px-5 pb-8 pt-3"
+        className="relative max-h-[92svh] w-full max-w-md overflow-y-auto rounded-t-2xl bg-white px-5 pb-8 pt-3"
       >
         <div className="mx-auto h-1.5 w-12 rounded-full bg-mint-300" aria-hidden="true" />
         <div className="mt-4 flex items-center justify-between gap-3">
-          <h2 className="text-xl font-bold text-ink">{title}</h2>
+          <h2 className="text-lg font-bold text-ink">{title}</h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Tutup"
-            className="flex h-11 w-11 items-center justify-center rounded-full bg-mint-100 text-forest-900 transition-colors hover:bg-mint-200"
+            className="flex h-11 w-11 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-mint-50 hover:text-ink"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -143,8 +146,8 @@ export function BottomSheet({ title, onClose, children }) {
 /** Keadaan kosong: ikon dalam kotak putih, judul, keterangan, dan aksi opsional. */
 export function EmptyState({ Icon, title, description, action }) {
   return (
-    <div className="rounded-[1.5rem] bg-mint-100/70 px-5 py-9 text-center">
-      <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-white">
+    <div className="rounded-xl border border-dashed border-mint-300 px-5 py-9 text-center">
+      <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-xl bg-mint-100">
         <Icon className="h-7 w-7 text-forest-700" strokeWidth={1.75} aria-hidden="true" />
       </span>
       <p className="mt-3 text-base font-semibold text-ink">{title}</p>
@@ -157,7 +160,7 @@ export function EmptyState({ Icon, title, description, action }) {
 /** Foto bulat usaha, atau huruf depan namanya bila belum ada foto. */
 export function BusinessAvatar({ name, photoUrl, size = 'h-14 w-14', textSize = 'text-xl' }) {
   return (
-    <span className={`flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-[linear-gradient(160deg,#28d508_0%,#178507_100%)] ${size}`}>
+    <span className={`flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-forest-700 ${size}`}>
       {photoUrl ? (
         <img src={photoUrl} alt="" className="h-full w-full object-cover" />
       ) : (
@@ -170,7 +173,7 @@ export function BusinessAvatar({ name, photoUrl, size = 'h-14 w-14', textSize = 
 /** Kotak tanggal kecil bergaya kalender. */
 export function DateBadge({ date, isPast = false }) {
   return (
-    <span aria-hidden="true" className="flex w-14 shrink-0 flex-col overflow-hidden rounded-xl bg-white text-center">
+    <span aria-hidden="true" className="flex w-14 shrink-0 flex-col overflow-hidden rounded-lg border border-mint-200 bg-white text-center">
       <span className={`py-0.5 text-[0.6875rem] font-bold tracking-wide text-white ${isPast ? 'bg-ink-muted' : 'bg-forest-700'}`}>
         {MONTHS_SHORT[date.getMonth()]}
       </span>

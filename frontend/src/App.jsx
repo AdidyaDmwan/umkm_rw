@@ -12,6 +12,7 @@ import GantiPassword from './pages/GantiPassword'
 import UbahProfil from './pages/UbahProfil'
 import Privasi from './pages/Privasi'
 import Favorit from './pages/Favorit'
+import Peta from './pages/Peta'
 import ScrollToTop from './components/ScrollToTop'
 
 function App() {
@@ -33,6 +34,7 @@ function App() {
       <Route path="/akun/profil" element={<UbahProfil />} />
       <Route path="/privasi" element={<Privasi />} />
       <Route path="/favorit" element={<Favorit />} />
+      <Route path="/peta" element={<Peta />} />
       </Routes>
     </>
   )

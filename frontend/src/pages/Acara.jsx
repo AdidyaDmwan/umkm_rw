@@ -1,11 +1,11 @@
-import { useState, useEffect, createElement } from 'react'
+import { useState, useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { motion } from 'motion/react'
 import { ArrowRight, ChevronRight, CalendarX2, Store } from 'lucide-react'
 import apiClient, { BACKEND_ORIGIN } from '../api/client'
 import BottomNav from '../components/BottomNav'
 import DetailHeader from '../components/DetailHeader'
-import { iconForCategory } from '../lib/format'
+import { PageHeader, SellerAvatar } from '../components/DetailParts'
 import { parseDateOnly, startOfToday, daysFromToday, daysUntilLabel, MONTHS_SHORT, formatLongDate } from '../lib/date'
 
 const listVariants = {
@@ -48,7 +48,7 @@ function FeaturedEvent({ event }) {
     <motion.div whileTap={{ scale: 0.985 }}>
       <Link
         to={`/acara/${event.id}`}
-        className="flex items-center gap-3 overflow-hidden rounded-[1.75rem] bg-[radial-gradient(120%_110%_at_88%_45%,#28d508_0%,#178507_34%,#0c5205_72%,#083a04_100%)] p-5"
+        className="flex items-center gap-3 overflow-hidden rounded-xl bg-forest-700 p-5"
       >
         <div className="flex min-w-0 flex-1 flex-col">
           <span className="w-fit rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-white">
@@ -74,7 +74,7 @@ function EventRow({ event, isPast }) {
     <motion.div whileTap={{ scale: 0.985 }}>
       <Link
         to={`/acara/${event.id}`}
-        className="flex items-center gap-4 rounded-[1.5rem] bg-mint-100/70 p-3 pr-4 transition-colors hover:bg-mint-100"
+        className="flex items-center gap-4 rounded-xl border border-mint-200 bg-white p-3 pr-4 transition-colors hover:bg-mint-100"
       >
         <CalendarBlock date={event.date} isPast={isPast} />
         <span className="min-w-0 flex-1">
@@ -101,8 +101,11 @@ function EventRow({ event, isPast }) {
 function ParticipantCard({ umkm }) {
   return (
     <motion.div whileTap={{ scale: 0.97 }} className="h-full">
-      <Link to={`/umkm/${umkm.id}`} className="flex h-full flex-col rounded-[var(--radius-card)] bg-mint-100/70 p-2">
-        <div className="aspect-[4/3] w-full overflow-hidden rounded-[1.125rem] bg-white">
+      <Link
+        to={`/umkm/${umkm.id}`}
+        className="flex h-full flex-col overflow-hidden rounded-xl border border-mint-200 bg-white transition-shadow hover:shadow-[0_4px_14px_rgba(15,34,9,0.1)]"
+      >
+        <div className="aspect-[4/3] w-full overflow-hidden bg-forest-800">
           {umkm.photo_url ? (
             <img
               src={`${BACKEND_ORIGIN}${umkm.photo_url}`}
@@ -112,15 +115,11 @@ function ParticipantCard({ umkm }) {
             />
           ) : (
             <div className="flex h-full w-full items-center justify-center">
-              {createElement(iconForCategory(umkm.category?.name), {
-                className: 'h-9 w-9 text-forest-700/30',
-                strokeWidth: 1.5,
-                'aria-hidden': true,
-              })}
+              <SellerAvatar umkm={umkm} size="h-14 w-14" textSize="text-lg" className="border-2 border-white/80" />
             </div>
           )}
         </div>
-        <div className="px-1.5 pb-1.5 pt-2.5">
+        <div className="p-2.5">
           <h3 className="line-clamp-2 text-[0.9375rem] font-semibold leading-snug text-ink">{umkm.business_name}</h3>
           {umkm.category && <p className="mt-0.5 text-sm text-ink-muted">{umkm.category.name}</p>}
         </div>
@@ -132,8 +131,8 @@ function ParticipantCard({ umkm }) {
 function ListSkeleton() {
   return (
     <div aria-hidden="true" className="space-y-3">
-      <div className="h-48 animate-pulse rounded-[1.75rem] bg-mint-100" />
-      <div className="h-24 animate-pulse rounded-[1.5rem] bg-mint-100" />
+      <div className="h-48 animate-pulse rounded-xl bg-mint-100" />
+      <div className="h-24 animate-pulse rounded-xl bg-mint-100" />
     </div>
   )
 }
@@ -165,15 +164,13 @@ function EventList() {
 
   return (
     <div className="min-h-screen bg-white">
-      <main className="mx-auto max-w-md px-4 pb-36 pt-8">
-        <h1 className="text-[1.75rem] font-bold leading-tight tracking-tight text-ink">Acara &amp; bazar</h1>
-        <p className="mt-1 text-base text-ink-muted">Kegiatan warga RW 09 dan UMKM yang ikut serta.</p>
-
-        <div className="mt-6">
+      <PageHeader title="Acara & bazar" subtitle="Kegiatan warga RW 09 dan UMKM yang ikut" />
+      <main className="mx-auto max-w-md px-4 pb-36 pt-4">
+        <div>
           {!result.isLoaded && <ListSkeleton />}
 
           {result.isLoaded && result.error && (
-            <div className="rounded-[var(--radius-card)] bg-mint-100/70 px-5 py-8 text-center">
+            <div className="px-2 py-10 text-center">
               <p className="text-sm text-ink">{result.error}</p>
               <button
                 type="button"
@@ -181,7 +178,7 @@ function EventList() {
                   setResult((current) => ({ ...current, isLoaded: false }))
                   setRetryCount((count) => count + 1)
                 }}
-                className="mt-4 rounded-full bg-forest-800 px-5 py-2.5 text-sm font-semibold text-white"
+                className="mt-4 h-11 rounded-lg bg-forest-700 px-5 text-sm font-semibold text-white"
               >
                 Coba lagi
               </button>
@@ -189,7 +186,7 @@ function EventList() {
           )}
 
           {result.isLoaded && !result.error && result.events.length === 0 && (
-            <div className="rounded-[var(--radius-card)] bg-mint-100/70 px-5 py-10 text-center">
+            <div className="px-2 py-12 text-center">
               <CalendarX2 className="mx-auto h-10 w-10 text-forest-700/40" strokeWidth={1.5} aria-hidden="true" />
               <p className="mt-3 text-base font-semibold text-ink">Belum ada acara</p>
               <p className="mt-1 text-sm text-ink-muted">Acara dan bazar dari pengurus RW akan muncul di sini.</p>
@@ -271,15 +268,15 @@ function EventDetail({ id }) {
         {isLoading && (
           <div aria-hidden="true">
             <div className="mt-6 h-8 w-3/4 animate-pulse rounded-full bg-mint-100" />
-            <div className="mt-5 h-36 animate-pulse rounded-[1.75rem] bg-mint-100" />
+            <div className="mt-5 h-36 animate-pulse rounded-xl bg-mint-100" />
           </div>
         )}
 
         {!isLoading && error && (
-          <div className="mt-6 rounded-[var(--radius-card)] bg-mint-100/70 px-5 py-10 text-center">
+          <div className="mt-6 px-2 py-12 text-center">
             <CalendarX2 className="mx-auto h-10 w-10 text-forest-700/40" strokeWidth={1.5} aria-hidden="true" />
             <p className="mt-3 text-base font-semibold text-ink">{error}</p>
-            <Link to="/acara" className="mt-5 inline-block rounded-full bg-forest-800 px-6 py-3 text-sm font-semibold text-white">
+            <Link to="/acara" className="mt-5 inline-flex h-11 items-center rounded-lg bg-forest-700 px-6 text-sm font-semibold text-white">
               Lihat semua acara
             </Link>
           </div>
@@ -293,8 +290,8 @@ function EventDetail({ id }) {
               initial={{ opacity: 0, scale: 0.97 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-              className={`mt-5 flex items-center gap-4 rounded-[1.75rem] p-5 ${
-                isPast ? 'bg-mint-100' : 'bg-[radial-gradient(120%_110%_at_88%_45%,#28d508_0%,#178507_34%,#0c5205_72%,#083a04_100%)]'
+              className={`mt-5 flex items-center gap-4 rounded-xl p-5 ${
+                isPast ? 'bg-mint-100' : 'bg-forest-700'
               }`}
             >
               <div className="min-w-0 flex-1">
@@ -322,7 +319,7 @@ function EventDetail({ id }) {
                 )}
               </div>
               {participants.length === 0 ? (
-                <div className="rounded-[var(--radius-card)] bg-mint-100/70 px-5 py-8 text-center">
+                <div className="px-2 py-10 text-center">
                   <Store className="mx-auto h-9 w-9 text-forest-700/35" strokeWidth={1.5} aria-hidden="true" />
                   <p className="mt-2 text-sm text-ink-muted">Belum ada UMKM yang terdaftar di acara ini.</p>
                 </div>

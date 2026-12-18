@@ -8,7 +8,7 @@ import { Cloud, WarungIllustration } from './NeighbourhoodScene'
  */
 function WelcomeScreen() {
   return (
-    <div className="relative flex flex-col overflow-hidden rounded-[2rem] bg-mint-100 px-6 pb-7 pt-10">
+    <div className="relative flex flex-col overflow-hidden rounded-xl bg-mint-100 px-6 pb-7 pt-10">
       <Cloud className="absolute right-6 top-6 w-14" drift={-12} />
       <Cloud className="absolute left-4 top-36 w-16" drift={16} duration={11} />
       <Cloud className="absolute right-3 top-56 w-12" drift={-10} duration={8} />
@@ -40,7 +40,7 @@ function WelcomeScreen() {
         <motion.div whileTap={{ scale: 0.98 }}>
           <Link
             to="/register"
-            className="flex h-14 items-center justify-center rounded-full bg-forest-800 text-base font-semibold text-white transition-colors hover:bg-forest-900"
+            className="flex h-14 items-center justify-center rounded-lg bg-forest-700 text-base font-semibold text-white transition-colors hover:bg-forest-800"
           >
             Buat akun
           </Link>

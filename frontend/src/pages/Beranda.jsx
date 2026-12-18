@@ -3,30 +3,23 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { motion } from 'motion/react'
 import {
   Search,
+  Map as MapIcon,
   X,
   LayoutGrid,
   Star,
   Clock,
   MapPin,
-  ArrowRight,
   SearchX,
-  Heart,
-  MessageCircle,
-  ImageOff,
 } from 'lucide-react'
 import apiClient, { BACKEND_ORIGIN } from '../api/client'
 import BottomNav from '../components/BottomNav'
-import { formatRupiah, whatsAppLink, iconForCategory } from '../lib/format'
+import ProductCard from '../components/ProductCard'
+import { SectionGap, SellerAvatar } from '../components/DetailParts'
+import HeroCarousel from '../components/HeroCarousel'
+import { iconForCategory, initialsOf } from '../lib/format'
 import logoUrl from '../assets/logo-umkm-rw09.webp'
 
 const MONTHS_SHORT = ['JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN', 'JUL', 'AGU', 'SEP', 'OKT', 'NOV', 'DES']
-
-function whatsAppUrlFor(product) {
-  return whatsAppLink(
-    product.umkm_profile,
-    `Halo, saya tertarik dengan produk ${product.name} yang ada di aplikasi UMKM RW 09`,
-  )
-}
 
 // Pakai bagian tanggal saja agar tidak bergeser zona waktu
 function parseDateOnly(isoString) {
@@ -39,11 +32,8 @@ function startOfToday() {
   return new Date(now.getFullYear(), now.getMonth(), now.getDate())
 }
 
-function daysUntilLabel(date) {
-  const days = Math.round((date - startOfToday()) / 86_400_000)
-  if (days === 0) return 'Hari ini'
-  if (days === 1) return 'Besok'
-  return `${days}\u00a0hari\u00a0lagi`
+function daysFromToday(date) {
+  return Math.round((date - startOfToday()) / 86_400_000)
 }
 
 function findUpcomingEvent(events) {
@@ -97,11 +87,12 @@ function useKeyedRequest(requestKey, fetcher) {
 // ═══════════════════════════════════════════════════════════════════════
 function EventVisual({ date }) {
   return (
-    <div className="flex w-24 rotate-[-6deg] flex-col overflow-hidden rounded-2xl bg-white text-center shadow-[0_14px_28px_-10px_rgba(8,58,4,0.7)]">
-      <span className="bg-forest-700 py-1 text-xs font-bold tracking-wide text-white">
-        {MONTHS_SHORT[date.getMonth()]}
+    <div className="flex w-[5.5rem] flex-col overflow-hidden rounded-xl bg-white text-center shadow-[0_16px_30px_-8px_rgba(0,0,0,0.55)] ring-1 ring-black/5">
+      <span className="bg-red-600 py-1 text-xs font-extrabold tracking-[0.12em] text-white">{MONTHS_SHORT[date.getMonth()]}</span>
+      <span className="py-2 text-[2.5rem] font-black leading-none text-ink tabular-nums">{date.getDate()}</span>
+      <span className="border-t border-dashed border-mint-200 py-0.5 text-[0.6875rem] font-semibold text-ink-muted">
+        {new Intl.DateTimeFormat('id-ID', { weekday: 'short' }).format(date)}
       </span>
-      <span className="py-2.5 text-4xl font-bold leading-none text-forest-800 tabular-nums">{date.getDate()}</span>
     </div>
   )
 }
@@ -112,14 +103,14 @@ function UmkmVisual({ umkm }) {
       <img
         src={`${BACKEND_ORIGIN}${umkm.photo_url}`}
         alt=""
-        className="h-28 w-28 rotate-[5deg] rounded-[1.25rem] object-cover ring-4 ring-white/90 shadow-[0_14px_28px_-10px_rgba(8,58,4,0.7)]"
+        className="h-24 w-24 rounded-xl object-cover shadow-[0_16px_30px_-8px_rgba(0,0,0,0.55)] ring-2 ring-white"
       />
     )
   }
   return (
-    <span className="flex h-24 w-24 items-center justify-center rounded-full bg-white shadow-[0_14px_28px_-10px_rgba(8,58,4,0.7)]">
+    <span className="flex h-20 w-20 items-center justify-center rounded-xl bg-white shadow-[0_16px_30px_-8px_rgba(0,0,0,0.55)]">
       {createElement(iconForCategory(umkm.category?.name), {
-        className: 'h-11 w-11 text-forest-700',
+        className: 'h-10 w-10 text-forest-700',
         strokeWidth: 1.75,
         'aria-hidden': true,
       })}
@@ -127,83 +118,14 @@ function UmkmVisual({ umkm }) {
   )
 }
 
-function HeroCarousel({ slides }) {
-  const scrollerRef = useRef(null)
-  const [activeIndex, setActiveIndex] = useState(0)
-
-  const handleScroll = () => {
-    const scroller = scrollerRef.current
-    if (!scroller) return
-    setActiveIndex(Math.round(scroller.scrollLeft / scroller.clientWidth))
-  }
-
-  const goTo = (index) => {
-    const scroller = scrollerRef.current
-    scroller?.scrollTo({ left: index * scroller.clientWidth, behavior: 'smooth' })
-  }
-
-  return (
-    <section aria-roledescription="carousel" aria-label="Info pilihan" className="relative">
-      <div
-        ref={scrollerRef}
-        onScroll={handleScroll}
-        className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto rounded-[1.75rem]"
-      >
-        {slides.map((slide, index) => (
-          <Link
-            key={slide.key}
-            to={slide.to}
-            aria-roledescription="slide"
-            aria-label={`${index + 1} dari ${slides.length}: ${slide.title}`}
-            className="relative flex h-48 w-full shrink-0 snap-center items-center gap-2 overflow-hidden bg-[radial-gradient(120%_110%_at_88%_45%,#28d508_0%,#178507_34%,#0c5205_72%,#083a04_100%)] py-5 pl-5 pr-3"
-          >
-            <div className="flex min-w-0 flex-1 flex-col self-stretch">
-              <h2 className="line-clamp-2 text-[1.375rem] font-bold leading-tight text-white text-balance">
-                {slide.title}
-              </h2>
-              <p className="mt-1.5 line-clamp-2 text-sm leading-snug text-white">{slide.subtitle}</p>
-              <span className="mt-auto inline-flex w-fit items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-semibold text-forest-800">
-                {slide.cta}
-                <ArrowRight className="h-4 w-4" strokeWidth={2.25} aria-hidden="true" />
-              </span>
-            </div>
-            <div className="flex w-32 shrink-0 items-center justify-center pb-4">{slide.visual}</div>
-          </Link>
-        ))}
-      </div>
-
-      {slides.length > 1 && (
-        <div className="absolute bottom-1.5 right-3 flex items-center">
-          {slides.map((slide, index) => (
-            <button
-              key={slide.key}
-              type="button"
-              onClick={() => goTo(index)}
-              aria-label={`Tampilkan slide ${index + 1}`}
-              aria-current={index === activeIndex}
-              className="flex h-10 items-center px-1.5"
-            >
-              <span
-                className={`block h-2 rounded-full transition-all duration-300 ease-[var(--ease-out-expo)] ${
-                  index === activeIndex ? 'w-5 bg-white' : 'w-2 bg-white/45'
-                }`}
-              />
-            </button>
-          ))}
-        </div>
-      )}
-    </section>
-  )
-}
-
-// ─── Kategori ──────────────────────────────────────────────────────────
+// ─── Kategori: deretan ikon seperti aplikasi belanja ───────────────────
 function CategoryTiles({ categories, activeCategory, onSelect }) {
   const tiles = [{ id: null, name: 'Semua', Icon: LayoutGrid }].concat(
     categories.map((category) => ({ ...category, Icon: iconForCategory(category.name) })),
   )
 
   return (
-    <div role="group" aria-label="Pilih kategori" className="flex gap-1.5">
+    <div role="group" aria-label="Pilih kategori" className="grid grid-cols-5 gap-1">
       {tiles.map(({ id, name, Icon }) => {
         const isActive = activeCategory === id
         return (
@@ -212,31 +134,16 @@ function CategoryTiles({ categories, activeCategory, onSelect }) {
             type="button"
             onClick={() => onSelect(id)}
             aria-pressed={isActive}
-            className="group relative flex h-[4.75rem] min-w-0 flex-1 flex-col items-center justify-center gap-1.5 rounded-[1.25rem]"
+            className="group flex min-w-0 flex-col items-center gap-1.5 py-1"
           >
-            {/* Pratinjau saat kursor di atas ubin (hanya perangkat yang mendukung hover) */}
-            {!isActive && (
-              <span className="absolute inset-0 rounded-[1.25rem] bg-forest-900 opacity-0 transition-opacity duration-200 group-hover:opacity-100" />
-            )}
-            {isActive && (
-              <motion.span
-                layoutId="category-active"
-                className="absolute inset-0 rounded-[1.25rem] bg-forest-900"
-                transition={{ type: 'spring', stiffness: 420, damping: 36 }}
-              />
-            )}
-            <Icon
-              className={`relative h-6 w-6 transition-colors duration-200 ${
-                isActive ? 'text-white' : 'text-forest-800 group-hover:text-white'
-              }`}
-              strokeWidth={2}
-              aria-hidden="true"
-            />
             <span
-              className={`relative w-full truncate px-0.5 text-center text-xs transition-colors duration-200 ${
-                isActive ? 'font-bold text-white' : 'font-bold text-forest-800 group-hover:text-white'
+              className={`flex h-12 w-12 items-center justify-center rounded-xl transition-colors duration-200 ${
+                isActive ? 'bg-forest-700 text-white' : 'bg-mint-100 text-forest-800 group-hover:bg-mint-200'
               }`}
             >
+              <Icon className="h-6 w-6" strokeWidth={2} aria-hidden="true" />
+            </span>
+            <span className={`w-full truncate text-center text-xs ${isActive ? 'font-bold text-forest-800' : 'font-medium text-ink'}`}>
               {name}
             </span>
           </button>
@@ -246,186 +153,94 @@ function CategoryTiles({ categories, activeCategory, onSelect }) {
   )
 }
 
-// ─── Baris geser kiri-kanan ────────────────────────────────────────────
-const rowVariants = {
+// ─── Animasi muncul ────────────────────────────────────────────────────
+const listVariants = {
   hidden: {},
-  shown: { transition: { staggerChildren: 0.05 } },
+  shown: { transition: { staggerChildren: 0.04 } },
 }
 
-const rowItemVariants = {
-  hidden: { opacity: 0, x: 24 },
-  shown: { opacity: 1, x: 0, transition: { duration: 0.45, ease: [0.16, 1, 0.3, 1] } },
+const itemVariants = {
+  hidden: { opacity: 0, y: 12 },
+  shown: { opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.16, 1, 0.3, 1] } },
 }
 
-function SwipeRow({ rowKey, label, children }) {
+function GridSkeleton() {
   return (
-    <motion.ul
-      key={rowKey}
-      aria-label={label}
-      variants={rowVariants}
-      initial="hidden"
-      animate="shown"
-      className="no-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-3 pt-1"
-    >
-      {children}
-    </motion.ul>
-  )
-}
-
-function RowSkeleton({ cardClassName }) {
-  return (
-    <div className="no-scrollbar -mx-4 flex gap-3 overflow-hidden px-4 pb-3 pt-1" aria-hidden="true">
-      {[0, 1, 2].map((key) => (
-        <div key={key} className={`shrink-0 rounded-[var(--radius-card)] bg-mint-100/70 p-2 ${cardClassName}`}>
-          <div className="aspect-square w-full animate-pulse rounded-[1.125rem] bg-white" />
-          <div className="mt-3 h-4 w-3/4 animate-pulse rounded-full bg-mint-200" />
-          <div className="mb-2 mt-2 h-3 w-1/2 animate-pulse rounded-full bg-mint-200/60" />
+    <div className="grid grid-cols-2 gap-2.5" aria-hidden="true">
+      {[0, 1, 2, 3].map((key) => (
+        <div key={key} className="overflow-hidden rounded-xl border border-mint-200">
+          <div className="aspect-square w-full animate-pulse bg-mint-100" />
+          <div className="space-y-2 p-2.5">
+            <div className="h-3.5 w-3/4 animate-pulse rounded bg-mint-100" />
+            <div className="h-4 w-1/2 animate-pulse rounded bg-mint-100" />
+          </div>
         </div>
       ))}
     </div>
   )
 }
 
-function RowMessage({ children }) {
-  return <p className="rounded-[var(--radius-card)] bg-mint-100/70 px-5 py-6 text-center text-sm text-ink-muted">{children}</p>
-}
-
-// ─── Kartu produk ──────────────────────────────────────────────────────
-function ProductCard({ product, isFavorited, onToggleFavorite }) {
-  const whatsAppUrl = whatsAppUrlFor(product)
-  const isSoldOut = product.stock_status === 'out'
-
+function RowSkeleton() {
   return (
-    <div className="relative flex h-full w-[10.75rem] flex-col rounded-[var(--radius-card)] bg-mint-100/70 p-2">
-      <Link to={`/produk/${product.id}`} className="flex flex-1 flex-col">
-        <div className="relative aspect-square w-full overflow-hidden rounded-[1.125rem] bg-white">
-          {product.photo_url ? (
-            <img
-              src={`${BACKEND_ORIGIN}${product.photo_url}`}
-              alt={product.name}
-              loading="lazy"
-              className={`h-full w-full object-cover ${isSoldOut ? 'grayscale' : ''}`}
-            />
-          ) : (
-            <div className="flex h-full w-full items-center justify-center">
-              <ImageOff className="h-9 w-9 text-forest-700/30" strokeWidth={1.5} aria-hidden="true" />
-            </div>
-          )}
-          {isSoldOut && (
-            <span className="absolute bottom-2 left-2 rounded-full bg-ink px-2.5 py-1 text-xs font-semibold text-white">
-              Stok habis
-            </span>
-          )}
+    <div className="no-scrollbar -mx-4 flex gap-2.5 overflow-hidden px-4" aria-hidden="true">
+      {[0, 1].map((key) => (
+        <div key={key} className="w-[15rem] shrink-0 overflow-hidden rounded-xl border border-mint-200">
+          <div className="aspect-[16/9] w-full animate-pulse bg-mint-100" />
+          <div className="space-y-2 p-2.5">
+            <div className="h-4 w-2/3 animate-pulse rounded bg-mint-100" />
+            <div className="h-3 w-1/2 animate-pulse rounded bg-mint-100" />
+          </div>
         </div>
-
-        <div className="flex flex-1 flex-col px-1.5 pt-2.5">
-          <h3 className="line-clamp-2 text-[0.9375rem] font-semibold leading-snug text-ink">{product.name}</h3>
-          <p className="mt-0.5 truncate text-sm text-ink-muted">{product.umkm_profile?.business_name}</p>
-          <p className="mt-auto pb-1.5 pr-11 pt-2 text-base font-bold text-forest-600 tabular-nums">
-            {formatRupiah(product.price)}
-          </p>
-        </div>
-      </Link>
-
-      {/* Favorit */}
-      <motion.button
-        type="button"
-        onClick={() => onToggleFavorite(product.id)}
-        whileTap={{ scale: 0.85 }}
-        aria-pressed={isFavorited}
-        aria-label={isFavorited ? `Hapus ${product.name} dari favorit` : `Simpan ${product.name} ke favorit`}
-        className="absolute left-3 top-3 flex h-10 w-10 items-center justify-center rounded-full bg-white/95 shadow-[0_2px_8px_-2px_rgba(8,58,4,0.25)]"
-      >
-        <motion.span
-          key={isFavorited ? 'on' : 'off'}
-          initial={{ scale: isFavorited ? 0.5 : 1 }}
-          animate={{ scale: 1 }}
-          transition={{ type: 'spring', stiffness: 600, damping: 18 }}
-          className="flex"
-        >
-          <Heart
-            className={`h-[1.125rem] w-[1.125rem] ${isFavorited ? 'fill-red-500 text-red-500' : 'text-ink'}`}
-            strokeWidth={isFavorited ? 0 : 2}
-            aria-hidden="true"
-          />
-        </motion.span>
-      </motion.button>
-
-      {/* Aksi utama: WhatsApp penjual */}
-      {whatsAppUrl ? (
-        <motion.a
-          href={whatsAppUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          whileTap={{ scale: 0.88 }}
-          aria-label={`Pesan ${product.name} lewat WhatsApp`}
-          className="absolute bottom-2.5 right-2.5 flex h-10 w-10 items-center justify-center rounded-full bg-forest-900 text-white"
-        >
-          <MessageCircle className="h-5 w-5" strokeWidth={2.25} aria-hidden="true" />
-        </motion.a>
-      ) : (
-        <Link
-          to={`/produk/${product.id}`}
-          aria-label={`Lihat ${product.name}`}
-          className="absolute bottom-2.5 right-2.5 flex h-10 w-10 items-center justify-center rounded-full bg-forest-900 text-white"
-        >
-          <ArrowRight className="h-5 w-5" strokeWidth={2.25} aria-hidden="true" />
-        </Link>
-      )}
+      ))}
     </div>
   )
 }
 
-// ─── Kartu UMKM ────────────────────────────────────────────────────────
+function SectionTitle({ children, aside }) {
+  return (
+    <div className="mb-3 flex items-baseline justify-between gap-3">
+      <h2 className="text-base font-bold text-ink">{children}</h2>
+      {aside}
+    </div>
+  )
+}
+
+// ─── Kartu UMKM (deret geser) ──────────────────────────────────────────
 function UmkmCard({ umkm }) {
   const reviewCount = umkm.reviews_count ?? 0
   const avgRating = parseFloat(umkm.reviews_avg_rating)
 
   return (
     <motion.div whileTap={{ scale: 0.97 }} className="h-full">
-      <Link to={`/umkm/${umkm.id}`} className="flex h-full w-[15rem] flex-col rounded-[var(--radius-card)] bg-mint-100/70 p-2">
-        <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[1.125rem] bg-white">
+      <Link
+        to={`/umkm/${umkm.id}`}
+        className="flex h-full w-[15rem] flex-col overflow-hidden rounded-xl border border-mint-200 bg-white transition-shadow hover:shadow-[0_4px_14px_rgba(15,34,9,0.1)]"
+      >
+        <div className="relative aspect-[16/9] w-full overflow-hidden bg-forest-800">
           {umkm.photo_url ? (
-            <img
-              src={`${BACKEND_ORIGIN}${umkm.photo_url}`}
-              alt={umkm.business_name}
-              loading="lazy"
-              className="h-full w-full object-cover"
-            />
+            <img src={`${BACKEND_ORIGIN}${umkm.photo_url}`} alt={umkm.business_name} loading="lazy" className="h-full w-full object-cover" />
           ) : (
-            <div className="flex h-full w-full items-center justify-center">
-              {createElement(iconForCategory(umkm.category?.name), {
-                className: 'h-10 w-10 text-forest-700/30',
-                strokeWidth: 1.5,
-                'aria-hidden': true,
-              })}
-            </div>
+            <span className="flex h-full w-full items-center gap-3 p-3">
+              <SellerAvatar umkm={umkm} size="h-12 w-12" className="border-2 border-white/80" />
+              <span className="line-clamp-2 text-base font-bold leading-tight text-white">{umkm.business_name}</span>
+            </span>
           )}
-
           {umkm.is_featured && (
-            <span className="absolute left-2 top-2 rounded-full bg-forest-900 px-2.5 py-1 text-xs font-semibold text-white">
-              Sorotan
-            </span>
-          )}
-          {umkm.operating_hours && (
-            <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-full bg-white/95 px-2 py-1 text-xs font-medium text-ink tabular-nums">
-              <Clock className="h-3.5 w-3.5 text-forest-600" strokeWidth={2} aria-hidden="true" />
-              {umkm.operating_hours}
-            </span>
+            <span className="absolute left-2 top-2 rounded-md bg-white px-2 py-0.5 text-xs font-semibold text-forest-800">Sorotan</span>
           )}
         </div>
 
-        <div className="flex flex-1 flex-col px-1.5 pb-1.5 pt-2.5">
+        <div className="flex flex-1 flex-col p-2.5">
           <div className="flex items-start justify-between gap-2">
             <h3 className="line-clamp-1 text-[0.9375rem] font-semibold leading-snug text-ink">{umkm.business_name}</h3>
             {reviewCount > 0 && !isNaN(avgRating) ? (
               <span className="flex shrink-0 items-center gap-0.5 text-sm font-semibold text-ink tabular-nums">
                 <Star className="h-4 w-4 fill-star text-star" strokeWidth={0} aria-hidden="true" />
-                {avgRating.toFixed(1)}
+                {avgRating.toLocaleString('id-ID', { maximumFractionDigits: 1 })}
                 <span className="sr-only">dari {reviewCount} ulasan</span>
               </span>
             ) : (
-              <span className="shrink-0 rounded-full bg-white px-2 py-0.5 text-xs font-semibold text-forest-700">Baru</span>
+              <span className="shrink-0 rounded bg-mint-100 px-1.5 py-0.5 text-xs font-semibold text-forest-800">Baru</span>
             )}
           </div>
           <p className="mt-1 flex items-center gap-1 truncate text-sm text-ink-muted">
@@ -438,6 +253,12 @@ function UmkmCard({ umkm }) {
               </>
             )}
           </p>
+          {umkm.operating_hours && (
+            <p className="mt-1 flex items-center gap-1 text-xs text-ink-muted tabular-nums">
+              <Clock className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
+              {umkm.operating_hours}
+            </p>
+          )}
         </div>
       </Link>
     </motion.div>
@@ -542,7 +363,10 @@ function Beranda() {
       key: `event-${upcomingEvent.id}`,
       to: `/acara/${upcomingEvent.id}`,
       title: upcomingEvent.title,
-      subtitle: `${dateLabel} · ${daysUntilLabel(upcomingEvent.date)}`,
+      subtitle: dateLabel,
+      badge: daysFromToday(upcomingEvent.date) <= 0 ? 'Hari ini' : 'Acara terdekat',
+      countdownTo: upcomingEvent.date,
+      bigText: upcomingEvent.date.getDate(),
       cta: 'Lihat acara',
       visual: <EventVisual date={upcomingEvent.date} />,
     })
@@ -557,6 +381,8 @@ function Beranda() {
           title: item.business_name,
           subtitle: [item.category?.name, item.location_detail].filter(Boolean).join(' · '),
           cta: 'Kunjungi',
+          badge: 'Sorotan RW',
+          bigText: initialsOf(item.business_name),
           visual: <UmkmVisual umkm={item} />,
         }),
       )
@@ -565,13 +391,14 @@ function Beranda() {
     key: 'daftar-usaha',
     to: '/dashboard',
     title: 'Punya usaha di RW 09?',
-    subtitle: 'Daftarkan gratis, langsung tampil di sini.',
-    cta: 'Daftarkan',
+    subtitle: 'Langsung tampil untuk semua warga.',
+    cta: 'Daftarkan gratis',
+    bigText: '09',
     visual: (
       <img
         src={logoUrl}
         alt=""
-        className="h-24 w-24 rotate-[-8deg] rounded-[1.375rem] shadow-[0_14px_28px_-10px_rgba(8,58,4,0.7)]"
+        className="h-24 w-24 rounded-2xl shadow-[0_16px_30px_-8px_rgba(0,0,0,0.55)]"
       />
     ),
   })
@@ -592,16 +419,12 @@ function Beranda() {
 
   return (
     <div className="min-h-screen bg-white">
-      <main className="mx-auto max-w-md px-4 pb-36 pt-4">
-        {/* ── Bilah atas: logo + pencarian ───────────────────────────── */}
-        <div className="flex items-center gap-3">
-          <img src={logoUrl} alt="UMKM RW 09" width="48" height="48" className="h-12 w-12 shrink-0 rounded-[0.875rem]" />
+      {/* ── Bilah atas hijau: logo + pencarian + peta ─────────────────── */}
+      <header className="sticky top-0 z-40 bg-forest-700 px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
+        <div className="mx-auto flex max-w-md items-center gap-2.5">
+          <img src={logoUrl} alt="UMKM RW 09" width="40" height="40" className="h-10 w-10 shrink-0 rounded-lg" />
           <div className="relative min-w-0 flex-1">
-            <Search
-              className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-forest-800"
-              strokeWidth={2}
-              aria-hidden="true"
-            />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-muted" strokeWidth={2} aria-hidden="true" />
             <label htmlFor="search-beranda" className="sr-only">
               Cari usaha, produk, atau jasa
             </label>
@@ -613,42 +436,53 @@ function Beranda() {
               autoComplete="off"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Cari usaha atau produk"
-              className="h-12 w-full rounded-full bg-mint-100 pl-11 pr-11 text-base text-ink placeholder:text-ink-muted focus:bg-white focus:outline-none focus-visible:outline-2 focus-visible:outline-forest-600 [&::-webkit-search-cancel-button]:hidden"
+              placeholder="Cari di RW 09"
+              className="h-11 w-full rounded-lg bg-white pl-10 pr-10 text-base text-ink placeholder:text-ink-muted focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white [&::-webkit-search-cancel-button]:hidden"
             />
             {searchInput && (
               <button
                 type="button"
                 onClick={clearSearch}
                 aria-label="Hapus pencarian"
-                className="absolute right-1 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-ink-muted hover:bg-mint-200"
+                className="absolute right-0.5 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-ink-muted hover:text-ink"
               >
                 <X className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
               </button>
             )}
           </div>
+          <Link
+            to="/peta"
+            aria-label="Peta usaha"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-white transition-colors hover:bg-forest-800"
+          >
+            <MapIcon className="h-6 w-6" strokeWidth={2} aria-hidden="true" />
+          </Link>
         </div>
+      </header>
 
+      <main className="mx-auto max-w-md pb-36">
         {/* ── Banner (disembunyikan saat mencari/memfilter) ──────────── */}
         {!isFiltering && (
-          <div className="mt-5">
+          <div className="px-4 pt-3">
             {/* Kunci berganti saat isi slide berubah, agar posisi geser & titik kembali ke awal */}
             <HeroCarousel key={slides.map((slide) => slide.key).join('|')} slides={slides} />
           </div>
         )}
 
         {/* ── Kategori ───────────────────────────────────────────────── */}
-        <div className="mt-5">
+        <div className="px-4 pb-3 pt-4">
           <CategoryTiles categories={categories} activeCategory={activeCategory} onSelect={setActiveCategory} />
         </div>
 
+        <SectionGap />
+
         {hasError && (
-          <div className="mt-6 rounded-[var(--radius-card)] bg-mint-100/70 px-5 py-8 text-center">
-            <p className="text-sm text-ink">Data gagal dimuat. Periksa koneksi internetmu.</p>
+          <div className="px-6 py-10 text-center">
+            <p className="text-base text-ink">Data gagal dimuat. Periksa koneksi internetmu.</p>
             <button
               type="button"
               onClick={() => setRetryCount((count) => count + 1)}
-              className="mt-4 rounded-full bg-forest-900 px-5 py-2.5 text-sm font-semibold text-white"
+              className="mt-4 h-11 rounded-lg bg-forest-700 px-5 text-sm font-semibold text-white"
             >
               Coba lagi
             </button>
@@ -656,17 +490,13 @@ function Beranda() {
         )}
 
         {isEmpty && (
-          <div className="mt-6 rounded-[var(--radius-card)] bg-mint-100/70 px-5 py-10 text-center">
+          <div className="px-6 py-12 text-center">
             <SearchX className="mx-auto h-10 w-10 text-forest-700/40" strokeWidth={1.5} aria-hidden="true" />
             <p className="mt-3 text-base font-semibold text-ink">Belum ada yang cocok</p>
             <p className="mt-1 text-sm text-ink-muted">
               {activeCategory !== null ? 'Coba kategori lain, atau lihat semua.' : 'Coba kata lain yang lebih umum.'}
             </p>
-            <button
-              type="button"
-              onClick={showAll}
-              className="mt-4 rounded-full bg-forest-900 px-5 py-2.5 text-sm font-semibold text-white"
-            >
+            <button type="button" onClick={showAll} className="mt-4 h-11 rounded-lg bg-forest-700 px-5 text-sm font-semibold text-white">
               Tampilkan semua
             </button>
           </div>
@@ -674,45 +504,61 @@ function Beranda() {
 
         {!hasError && !isEmpty && (
           <>
-            {/* ── Produk ─────────────────────────────────────────────── */}
-            <section className="mt-6" aria-busy={products.isLoading}>
-              <h2 className="mb-2 text-xl font-bold text-ink">
-                {debouncedSearch ? `Produk “${debouncedSearch}”` : 'Pilihan tetangga'}
-              </h2>
-              {products.isLoading && <RowSkeleton cardClassName="w-[10.75rem]" />}
-              {!products.isLoading && visibleProducts.length === 0 && (
-                <RowMessage>Belum ada produk di sini.</RowMessage>
-              )}
-              {!products.isLoading && visibleProducts.length > 0 && (
-                <SwipeRow rowKey={`${products.key}|${activeCategory}`} label="Daftar produk, geser untuk melihat lainnya">
-                  {visibleProducts.map((product) => (
-                    <motion.li key={product.id} variants={rowItemVariants} className="shrink-0 snap-start">
-                      <ProductCard
-                        product={product}
-                        isFavorited={isFavorited(product)}
-                        onToggleFavorite={handleToggleFavorite}
-                      />
-                    </motion.li>
-                  ))}
-                </SwipeRow>
-              )}
-            </section>
-
-            {/* ── UMKM ───────────────────────────────────────────────── */}
-            <section className="mt-5" aria-busy={umkm.isLoading}>
-              <h2 className="mb-2 text-xl font-bold text-ink">
-                {debouncedSearch ? `Usaha “${debouncedSearch}”` : 'UMKM tetangga'}
-              </h2>
-              {umkm.isLoading && <RowSkeleton cardClassName="w-[15rem]" />}
-              {!umkm.isLoading && umkm.list.length === 0 && <RowMessage>Belum ada usaha di sini.</RowMessage>}
+            {/* ── UMKM (deret geser) ─────────────────────────────────── */}
+            <section className="px-4 py-4" aria-busy={umkm.isLoading}>
+              <SectionTitle>{debouncedSearch ? `Usaha “${debouncedSearch}”` : 'Usaha tetangga'}</SectionTitle>
+              {umkm.isLoading && <RowSkeleton />}
+              {!umkm.isLoading && umkm.list.length === 0 && <p className="text-sm text-ink-muted">Belum ada usaha di sini.</p>}
               {!umkm.isLoading && umkm.list.length > 0 && (
-                <SwipeRow rowKey={umkm.key} label="Daftar UMKM, geser untuk melihat lainnya">
+                <motion.ul
+                  key={umkm.key}
+                  aria-label="Daftar usaha, geser untuk melihat lainnya"
+                  variants={listVariants}
+                  initial="hidden"
+                  animate="shown"
+                  className="no-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-2.5 overflow-x-auto px-4 pb-1"
+                >
                   {umkm.list.map((item) => (
-                    <motion.li key={item.id} variants={rowItemVariants} className="shrink-0 snap-start">
+                    <motion.li key={item.id} variants={itemVariants} className="shrink-0 snap-start">
                       <UmkmCard umkm={item} />
                     </motion.li>
                   ))}
-                </SwipeRow>
+                </motion.ul>
+              )}
+            </section>
+
+            <SectionGap />
+
+            {/* ── Produk (kisi dua kolom) ────────────────────────────── */}
+            <section className="px-4 py-4" aria-busy={products.isLoading}>
+              <SectionTitle
+                aside={
+                  !products.isLoading && visibleProducts.length > 0 ? (
+                    <span className="text-sm text-ink-muted tabular-nums">{visibleProducts.length} produk</span>
+                  ) : null
+                }
+              >
+                {debouncedSearch ? `Produk “${debouncedSearch}”` : 'Produk tetangga'}
+              </SectionTitle>
+              {products.isLoading && <GridSkeleton />}
+              {!products.isLoading && visibleProducts.length === 0 && <p className="text-sm text-ink-muted">Belum ada produk di sini.</p>}
+              {!products.isLoading && visibleProducts.length > 0 && (
+                <motion.ul
+                  key={`${products.key}|${activeCategory}`}
+                  variants={listVariants}
+                  initial="hidden"
+                  animate="shown"
+                  className="grid grid-cols-2 gap-2.5"
+                >
+                  {visibleProducts.map((product) => (
+                    <motion.li key={product.id} variants={itemVariants}>
+                      <ProductCard
+                        product={product}
+                        favorite={{ isOn: isFavorited(product), onToggle: () => handleToggleFavorite(product.id) }}
+                      />
+                    </motion.li>
+                  ))}
+                </motion.ul>
               )}
             </section>
           </>

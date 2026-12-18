@@ -76,3 +76,46 @@ test('pencarian tidak menampilkan UMKM yang belum disetujui', function () {
 
     expect($this->getJson('/api/umkm?search=klepon')->assertOk()->json())->toBe([]);
 });
+
+test('pemilik bisa memasang, mengubah, dan menghapus titik lokasi usahanya', function () {
+    $umkm = makeApprovedUmkm();
+    $owner = $umkm->user;
+
+    $this->actingAs($owner, 'sanctum')
+        ->putJson("/api/umkm/{$umkm->id}", ['latitude' => -6.2001234, 'longitude' => 106.8166789])
+        ->assertOk();
+
+    $this->getJson("/api/umkm/{$umkm->id}")
+        ->assertOk()
+        ->assertJsonPath('latitude', -6.2001234)
+        ->assertJsonPath('longitude', 106.8166789);
+
+    $this->actingAs($owner, 'sanctum')
+        ->putJson("/api/umkm/{$umkm->id}", ['latitude' => null, 'longitude' => null])
+        ->assertOk();
+
+    expect($umkm->fresh())->latitude->toBeNull()->longitude->toBeNull();
+});
+
+test('titik lokasi harus lengkap dan masuk akal', function (array $payload) {
+    $umkm = makeApprovedUmkm();
+
+    $this->actingAs($umkm->user, 'sanctum')
+        ->putJson("/api/umkm/{$umkm->id}", $payload)
+        ->assertUnprocessable();
+})->with([
+    'hanya latitude' => [['latitude' => -6.2]],
+    'hanya longitude' => [['longitude' => 106.8]],
+    'latitude di luar batas' => [['latitude' => 95, 'longitude' => 106.8]],
+    'bukan angka' => [['latitude' => 'rumah', 'longitude' => 106.8]],
+]);
+
+test('usaha tanpa titik lokasi tetap tampil di katalog tanpa koordinat', function () {
+    makeApprovedUmkm(['business_name' => 'Tanpa Titik']);
+
+    $this->getJson('/api/umkm')
+        ->assertOk()
+        ->assertJsonPath('0.latitude', null)
+        ->assertJsonPath('0.longitude', null)
+        ->assertJsonMissingPath('0.user.address');
+});

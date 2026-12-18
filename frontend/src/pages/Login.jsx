@@ -77,7 +77,7 @@ function Login() {
         <AuthError message={error} />
         <AuthSubmit isLoading={isLoading}>Masuk</AuthSubmit>
       </form>
-      <p className="mt-5 rounded-[1.25rem] bg-mint-100 px-4 py-3 text-sm text-ink">
+      <p className="mt-5 rounded-lg bg-mint-50 px-3.5 py-3 text-sm text-ink ring-1 ring-mint-200">
         <span className="font-semibold">Lupa password?</span> Hubungi pengurus Karang Taruna RW 09. Mereka bisa membuatkan password sementara lewat WhatsApp.
       </p>
     </AuthShell>

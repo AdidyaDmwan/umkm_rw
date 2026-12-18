@@ -7,6 +7,7 @@ const SECTIONS = [
       'Nama, nomor WhatsApp, dan alamat yang kamu isi saat mendaftar.',
       'Password, disimpan dalam bentuk acak (hash) sehingga tidak bisa dibaca siapa pun, termasuk pengurus.',
       'Bila kamu membuka usaha: nama usaha, deskripsi, lokasi, jam buka, foto, dan produk.',
+      'Titik usaha di peta, hanya bila pemilik usaha sendiri memasangnya. Titik ini bisa diubah atau dihapus kapan saja dari halaman Usahaku.',
       'Ulasan yang kamu tulis dan produk yang kamu simpan sebagai favorit.',
     ],
   },
@@ -16,6 +17,7 @@ const SECTIONS = [
       'Supaya tetangga bisa menemukan usahamu dan menghubungimu lewat WhatsApp.',
       'Supaya pengurus bisa meninjau usaha yang baru mendaftar dan membantu bila kamu lupa password.',
       'Data tidak dijual, tidak dipakai untuk iklan, dan tidak diberikan ke pihak lain.',
+      'Posisi HP-mu hanya dibaca bila kamu menekan tombol lokasi, dipakai di HP-mu sendiri untuk menghitung jarak, dan tidak dikirim atau disimpan di server.',
     ],
   },
   {
@@ -23,6 +25,7 @@ const SECTIONS = [
     items: [
       'Semua pengunjung: nama dan foto usaha, produk, ulasan, serta nama pemilik usaha dan penulis ulasan.',
       'Nomor WhatsApp pemilik usaha hanya tampil bila pemiliknya mengizinkan.',
+      'Titik usaha di peta terlihat oleh semua pengunjung. Bila usahamu di rumah, kamu boleh menaruh titik di patokan terdekat, misalnya ujung gang.',
       'Alamat rumahmu tidak pernah ditampilkan ke pengunjung. Hanya pengurus Karang Taruna RW 09 yang bisa melihatnya saat meninjau pendaftaran usaha.',
       'Pengurus bisa melihat nama dan nomor WhatsApp warga untuk membantu mengatur ulang password.',
     ],
@@ -40,6 +43,7 @@ const SECTIONS = [
     items: [
       'Sesi masuk berakhir otomatis setelah 30 hari.',
       'Percobaan masuk yang berulang dibatasi untuk mencegah orang menebak password.',
+      'Peta memakai OpenStreetMap; gambar peta diambil dari server OpenStreetMap saat halaman peta dibuka.',
     ],
   },
 ]

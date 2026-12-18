@@ -34,7 +34,7 @@ function ListSkeleton({ count = 3, height = 'h-32' }) {
   return (
     <div aria-hidden="true" className="space-y-3">
       {Array.from({ length: count }, (_, index) => (
-        <div key={index} className={`animate-pulse rounded-[1.5rem] bg-mint-100 ${height}`} />
+        <div key={index} className={`animate-pulse rounded-xl bg-mint-100 ${height}`} />
       ))}
     </div>
   )
@@ -102,7 +102,7 @@ function PersetujuanTab() {
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, x: action === 'reject' ? -40 : 40, transition: { duration: 0.25 } }}
-                    className="rounded-[1.5rem] bg-mint-100/70 p-4"
+                    className="rounded-xl border border-mint-200 bg-white p-4"
                   >
                     <div className="flex items-center gap-3">
                       <BusinessAvatar name={umkm.business_name} photoUrl={photoOf(umkm)} size="h-14 w-14" />
@@ -135,7 +135,7 @@ function PersetujuanTab() {
                         type="button"
                         onClick={() => handleAction(umkm.id, 'approve')}
                         disabled={Boolean(action)}
-                        className="flex h-12 items-center justify-center gap-1.5 rounded-full bg-forest-800 text-base font-semibold text-white transition-colors hover:bg-forest-900 disabled:opacity-60"
+                        className="flex h-12 items-center justify-center gap-1.5 rounded-lg bg-forest-700 text-base font-semibold text-white transition-colors hover:bg-forest-800 disabled:opacity-60"
                       >
                         <Check className="h-5 w-5" strokeWidth={2.25} aria-hidden="true" />
                         {action === 'approve' ? 'Menyetujui…' : 'Setujui'}
@@ -417,7 +417,7 @@ function AcaraTab() {
             const isOpen = openEventId === event.id
             const isPast = event.date < today
             return (
-              <li key={event.id} className="rounded-[1.5rem] bg-mint-100/70 p-4">
+              <li key={event.id} className="rounded-xl border border-mint-200 bg-white p-4">
                 <div className="flex items-start gap-3">
                   <DateBadge date={event.date} isPast={isPast} />
                   <div className="min-w-0 flex-1">
@@ -597,7 +597,7 @@ function SorotanTab() {
 
   return (
     <div>
-      <div className="rounded-[1.5rem] bg-[radial-gradient(120%_140%_at_100%_0%,#28d508_0%,#178507_40%,#0c5205_80%,#083a04_100%)] p-5">
+      <div className="rounded-xl bg-forest-700 p-5">
         <p className="text-base font-semibold text-white">Usaha yang disorot tampil di banner Beranda selama 30 hari.</p>
         <p className="mt-1 flex items-center gap-1.5 text-sm text-white/85">
           <EyeOff className="h-4 w-4 shrink-0" strokeWidth={2.25} aria-hidden="true" />
@@ -635,7 +635,7 @@ function SorotanTab() {
         ) : (
           <ul className="space-y-2.5">
             {state.umkmList.map((umkm) => (
-              <li key={umkm.id} className="flex items-center gap-3 rounded-[1.25rem] bg-mint-100/70 p-3">
+              <li key={umkm.id} className="flex items-center gap-3 rounded-xl border border-mint-200 bg-white p-3">
                 <BusinessAvatar name={umkm.business_name} photoUrl={photoOf(umkm)} size="h-12 w-12" textSize="text-lg" />
                 <div className="min-w-0 flex-1">
                   <h3 className="truncate text-base font-semibold text-ink">{umkm.business_name}</h3>
@@ -730,7 +730,7 @@ function ResetPasswordSheet({ resident, onClose }) {
       ) : (
         <div>
           <p className="text-base text-ink">Password sementara untuk {resident.name}:</p>
-          <p className="mt-3 rounded-[1.25rem] bg-mint-100 py-4 text-center font-mono text-3xl font-bold tracking-[0.2em] text-ink select-all">
+          <p className="mt-3 rounded-xl bg-mint-100 py-4 text-center font-mono text-3xl font-bold tracking-[0.2em] text-ink select-all">
             {state.password}
           </p>
           <p className="mt-2 text-sm text-ink-muted">Password ini hanya tampil sekali. Kirim ke warganya, lalu minta ia segera menggantinya.</p>
@@ -747,7 +747,7 @@ function ResetPasswordSheet({ resident, onClose }) {
               href={`https://wa.me/${toInternationalPhone(resident.phone_whatsapp)}?text=${encodeURIComponent(message)}`}
               target="_blank"
               rel="noreferrer"
-              className="flex h-12 items-center justify-center gap-1.5 rounded-full bg-forest-800 text-base font-semibold text-white transition-colors hover:bg-forest-900"
+              className="flex h-12 items-center justify-center gap-1.5 rounded-lg bg-forest-700 text-base font-semibold text-white transition-colors hover:bg-forest-800"
             >
               <WhatsAppIcon className="h-5 w-5 text-white" />
               Kirim
@@ -808,7 +808,7 @@ function WargaTab() {
         {!isLoading && !result.error && result.residents.length > 0 && (
           <ul className="space-y-2">
             {result.residents.map((resident) => (
-              <li key={resident.id} className="flex items-center gap-3 rounded-[1.25rem] bg-mint-100/70 p-3">
+              <li key={resident.id} className="flex items-center gap-3 rounded-xl border border-mint-200 bg-white p-3">
                 <BusinessAvatar name={resident.name} size="h-11 w-11" textSize="text-base" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-base font-semibold text-ink">{resident.name}</p>
@@ -875,7 +875,7 @@ function AdminDashboard() {
         <main className="mx-auto max-w-md px-4 pt-4" aria-hidden="true">
           <div className="h-12 w-48 animate-pulse rounded-2xl bg-mint-100" />
           <div className="mt-6 h-14 animate-pulse rounded-full bg-mint-100" />
-          <div className="mt-5 h-40 animate-pulse rounded-[1.5rem] bg-mint-100" />
+          <div className="mt-5 h-40 animate-pulse rounded-xl bg-mint-100" />
         </main>
       </div>
     )
@@ -890,7 +890,7 @@ function AdminDashboard() {
       <main className="mx-auto max-w-md px-4 pb-12 pt-4">
         <TopBar title="Panel admin" subtitle="Karang Taruna RW 09" />
 
-        <div role="tablist" aria-label="Bagian panel admin" className="mt-6 grid grid-cols-4 gap-1 rounded-[1.5rem] bg-mint-100 p-1.5">
+        <div role="tablist" aria-label="Bagian panel admin" className="mt-6 grid grid-cols-4 gap-1 rounded-xl bg-mint-100 p-1.5">
           {TABS.map(({ key, label, Icon }) => {
             const isActive = activeTab === key
             return (
@@ -900,14 +900,14 @@ function AdminDashboard() {
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => setActiveTab(key)}
-                className={`relative flex h-14 flex-col items-center justify-center gap-0.5 rounded-[1.125rem] text-[0.8125rem] font-semibold transition-colors ${
+                className={`relative flex h-14 flex-col items-center justify-center gap-0.5 rounded-xl text-[0.8125rem] font-semibold transition-colors ${
                   isActive ? 'text-white' : 'text-forest-800 hover:bg-mint-200'
                 }`}
               >
                 {isActive && (
                   <motion.span
                     layoutId="admin-tab"
-                    className="absolute inset-0 rounded-[1.125rem] bg-forest-900"
+                    className="absolute inset-0 rounded-xl bg-forest-900"
                     transition={{ type: 'spring', stiffness: 500, damping: 40 }}
                   />
                 )}

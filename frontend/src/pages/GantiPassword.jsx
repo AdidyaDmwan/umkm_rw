@@ -52,7 +52,7 @@ function GantiPassword() {
       <AuthShell title="Password diganti" subtitle="Mulai sekarang, masuk pakai password barumu. HP lain yang memakai akun ini sudah dikeluarkan.">
         <Link
           to="/akun"
-          className="flex h-14 w-full items-center justify-center rounded-full bg-forest-800 text-base font-semibold text-white transition-colors hover:bg-forest-900"
+          className="flex h-12 w-full items-center justify-center rounded-lg bg-forest-700 text-base font-bold text-white transition-colors hover:bg-forest-800"
         >
           Kembali ke Akun
         </Link>

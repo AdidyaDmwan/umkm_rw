@@ -96,6 +96,8 @@ class UmkmProfileController extends Controller
             'description' => 'nullable|string',
             'operating_hours' => 'nullable|string|max:100',
             'location_detail' => 'nullable|string|max:255',
+            'latitude' => 'nullable|required_with:longitude|numeric|between:-90,90',
+            'longitude' => 'nullable|required_with:latitude|numeric|between:-180,180',
             'show_contact' => 'boolean',
         ]);
 
@@ -116,6 +118,8 @@ class UmkmProfileController extends Controller
             'description' => $request->description,
             'operating_hours' => $request->operating_hours,
             'location_detail' => $request->location_detail,
+            'latitude' => $request->latitude,
+            'longitude' => $request->longitude,
             'show_contact' => $request->show_contact ?? true,
             'status' => 'pending',
         ]);
@@ -148,6 +152,8 @@ class UmkmProfileController extends Controller
             'description' => 'nullable|string',
             'operating_hours' => 'nullable|string|max:100',
             'location_detail' => 'nullable|string|max:255',
+            'latitude' => 'nullable|required_with:longitude|numeric|between:-90,90',
+            'longitude' => 'nullable|required_with:latitude|numeric|between:-180,180',
             'show_contact' => 'boolean',
         ]);
 
