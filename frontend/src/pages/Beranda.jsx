@@ -5,7 +5,6 @@ import {
   Search,
   Map as MapIcon,
   X,
-  LayoutGrid,
   Star,
   Clock,
   MapPin,
@@ -17,6 +16,7 @@ import ProductCard from '../components/ProductCard'
 import { SectionGap, SellerAvatar } from '../components/DetailParts'
 import HeroCarousel from '../components/HeroCarousel'
 import { iconForCategory, initialsOf } from '../lib/format'
+import CategoryArt from '../components/CategoryArt'
 import logoUrl from '../assets/logo-umkm-rw09.webp'
 
 const MONTHS_SHORT = ['JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN', 'JUL', 'AGU', 'SEP', 'OKT', 'NOV', 'DES']
@@ -120,13 +120,11 @@ function UmkmVisual({ umkm }) {
 
 // ─── Kategori: deretan ikon seperti aplikasi belanja ───────────────────
 function CategoryTiles({ categories, activeCategory, onSelect }) {
-  const tiles = [{ id: null, name: 'Semua', Icon: LayoutGrid }].concat(
-    categories.map((category) => ({ ...category, Icon: iconForCategory(category.name) })),
-  )
+  const tiles = [{ id: null, name: 'Semua' }].concat(categories)
 
   return (
     <div role="group" aria-label="Pilih kategori" className="grid grid-cols-5 gap-1">
-      {tiles.map(({ id, name, Icon }) => {
+      {tiles.map(({ id, name }) => {
         const isActive = activeCategory === id
         return (
           <button
@@ -136,13 +134,7 @@ function CategoryTiles({ categories, activeCategory, onSelect }) {
             aria-pressed={isActive}
             className="group flex min-w-0 flex-col items-center gap-1.5 py-1"
           >
-            <span
-              className={`flex h-12 w-12 items-center justify-center rounded-xl transition-colors duration-200 ${
-                isActive ? 'bg-forest-700 text-white' : 'bg-mint-100 text-forest-800 group-hover:bg-mint-200'
-              }`}
-            >
-              <Icon className="h-6 w-6" strokeWidth={2} aria-hidden="true" />
-            </span>
+            <CategoryArt name={name} isActive={isActive} />
             <span className={`w-full truncate text-center text-xs ${isActive ? 'font-bold text-forest-800' : 'font-medium text-ink'}`}>
               {name}
             </span>
