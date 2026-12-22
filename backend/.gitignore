@@ -25,3 +25,6 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Foto data contoh demo hanya disimpan lokal, tidak diunggah ke GitHub
+/database/seeders/demo-photos/*.jpg

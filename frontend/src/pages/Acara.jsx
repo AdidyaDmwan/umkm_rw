@@ -263,11 +263,11 @@ function EventDetail({ id }) {
   return (
     <div className="min-h-screen bg-white">
       <main className="mx-auto max-w-md px-4 pb-36 pt-4">
-        <DetailHeader shareTitle={event?.title ?? 'Acara RW 09'} fallbackPath="/acara" />
+        <DetailHeader title="Detail acara" shareTitle={event?.title ?? 'Acara RW 09'} fallbackPath="/acara" />
 
         {isLoading && (
           <div aria-hidden="true">
-            <div className="mt-6 h-8 w-3/4 animate-pulse rounded-full bg-mint-100" />
+            <div className="mt-2 h-8 w-3/4 animate-pulse rounded-full bg-mint-100" />
             <div className="mt-5 h-36 animate-pulse rounded-xl bg-mint-100" />
           </div>
         )}
@@ -284,20 +284,20 @@ function EventDetail({ id }) {
 
         {!isLoading && event && (
           <>
-            <h1 className="mt-5 text-[1.75rem] font-bold leading-tight tracking-tight text-ink text-balance">{event.title}</h1>
+            <h1 className="mt-2 text-[1.75rem] font-bold leading-tight tracking-tight text-ink text-balance">{event.title}</h1>
 
             <motion.div
               initial={{ opacity: 0, scale: 0.97 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
               className={`mt-5 flex items-center gap-4 rounded-xl p-5 ${
-                isPast ? 'bg-mint-100' : 'bg-forest-700'
+                isPast ? 'border border-mint-200 bg-white' : 'bg-forest-700'
               }`}
             >
               <div className="min-w-0 flex-1">
                 <span
                   className={`inline-block rounded-full px-3 py-1 text-xs font-semibold ${
-                    isPast ? 'bg-white text-ink-muted' : 'bg-white/15 text-white'
+                    isPast ? 'bg-sheet text-ink-muted' : 'bg-white/15 text-white'
                   }`}
                 >
                   {isPast ? 'Sudah selesai' : daysUntilLabel(event.date)}

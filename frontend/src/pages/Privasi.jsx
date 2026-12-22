@@ -53,9 +53,9 @@ function Privasi() {
   return (
     <div className="min-h-screen bg-white">
       <main className="mx-auto max-w-md px-4 pb-16 pt-4">
-        <DetailHeader shareTitle="Kebijakan privasi UMKM RW 09" fallbackPath="/akun" />
+        <DetailHeader title="Privasi" shareTitle="Kebijakan privasi UMKM RW 09" fallbackPath="/akun" />
 
-        <h1 className="mt-6 text-[1.75rem] font-bold leading-tight tracking-tight text-ink">Kebijakan privasi</h1>
+        <h1 className="mt-2 text-[1.75rem] font-bold leading-tight tracking-tight text-ink">Kebijakan privasi</h1>
         <p className="mt-2 text-base text-ink-muted">
           UMKM RW 09 dikelola oleh warga, untuk warga. Halaman ini menjelaskan data apa yang disimpan dan siapa yang bisa melihatnya.
         </p>
@@ -76,7 +76,7 @@ function Privasi() {
           ))}
         </div>
 
-        <p className="mt-10 rounded-[1.25rem] bg-mint-100 px-4 py-3 text-sm text-ink">
+        <p className="mt-10 rounded-xl border border-mint-200 px-4 py-3 text-sm text-ink">
           Ada pertanyaan tentang datamu? Hubungi pengurus Karang Taruna RW 09.
         </p>
       </main>

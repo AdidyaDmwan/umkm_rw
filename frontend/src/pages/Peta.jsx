@@ -16,12 +16,12 @@ function UmkmCard({ item, distance, isSelected, onSelect }) {
   return (
     <article
       data-umkm-id={umkm.id}
-      className={`flex w-[17.5rem] shrink-0 snap-center flex-col rounded-[1.5rem] bg-white p-3 shadow-[0_10px_28px_-14px_rgba(15,34,9,0.55)] ring-2 transition-colors ${
-        isSelected ? 'ring-forest-700' : 'ring-transparent'
+      className={`flex w-[17.5rem] shrink-0 snap-center flex-col rounded-xl border bg-white p-3 shadow-[0_10px_28px_-14px_rgba(15,34,9,0.55)] transition-colors ${
+        isSelected ? 'border-forest-700 ring-1 ring-forest-700' : 'border-mint-200'
       }`}
     >
       <button type="button" onClick={() => onSelect(umkm.id)} className="flex items-center gap-3 text-left">
-        <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-mint-100">
+        <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-mint-100">
           {umkm.photo_url ? (
             <img src={`${BACKEND_ORIGIN}${umkm.photo_url}`} alt="" className="h-full w-full object-cover" />
           ) : (
@@ -52,7 +52,7 @@ function UmkmCard({ item, distance, isSelected, onSelect }) {
       <div className="mt-3 flex gap-2">
         <Link
           to={`/umkm/${umkm.id}`}
-          className="flex h-10 flex-1 items-center justify-center rounded-full bg-mint-100 text-sm font-semibold text-forest-800"
+          className="flex h-10 flex-1 items-center justify-center rounded-lg border border-forest-700 text-sm font-semibold text-forest-700"
         >
           Lihat usaha
         </Link>
@@ -60,7 +60,7 @@ function UmkmCard({ item, distance, isSelected, onSelect }) {
           href={directionsUrl(point)}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-full bg-forest-800 text-sm font-semibold text-white"
+          className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg bg-forest-700 text-sm font-semibold text-white"
         >
           <Navigation className="h-4 w-4" strokeWidth={2.25} aria-hidden="true" />
           Arahkan
@@ -143,10 +143,29 @@ function Peta() {
 
   const isEmpty = !result.isLoading && !result.error && items.length === 0
 
-  return (
-    <div className="relative h-[100svh] w-full overflow-hidden bg-mint-100">
-      <h1 className="sr-only">Peta usaha warga</h1>
+  const barButton = 'flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-white transition-colors hover:bg-forest-800 disabled:opacity-60'
 
+  return (
+    <div className="flex h-[100svh] w-full flex-col overflow-hidden bg-mint-100">
+      {/* ── Bilah atas hijau, sama dengan halaman lain ─────────────── */}
+      <header className="relative z-[1100] shrink-0 bg-forest-700 px-2 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
+        <div className="mx-auto flex max-w-md items-center gap-1.5">
+          <button type="button" onClick={goBack} aria-label="Kembali" className={barButton}>
+            <ArrowLeft className="h-6 w-6" strokeWidth={2.25} aria-hidden="true" />
+          </button>
+          <div className="min-w-0 flex-1">
+            <h1 className="truncate text-xl font-bold leading-tight text-white">Peta usaha</h1>
+            <p className="truncate text-sm text-mint-100 tabular-nums">
+              {items.length > 0 ? `${items.length} usaha sudah memasang titik` : 'Usaha warga RW 09'}
+            </p>
+          </div>
+          <button type="button" onClick={showMyPosition} disabled={isLocating} aria-label="Tampilkan posisiku" className={barButton}>
+            <LocateFixed className={`h-5 w-5 ${isLocating ? 'animate-pulse' : ''}`} strokeWidth={2.25} aria-hidden="true" />
+          </button>
+        </div>
+      </header>
+
+      <div className="relative min-h-0 flex-1">
       {/* ── Peta ────────────────────────────────────────────────────── */}
       <div className="absolute inset-0 z-0">
         {!result.isLoading && !result.error && !isEmpty && (
@@ -156,35 +175,8 @@ function Peta() {
         )}
       </div>
 
-      {/* ── Bilah atas ──────────────────────────────────────────────── */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-[1000] mx-auto flex max-w-md items-start gap-2 px-4 pt-4">
-        <button
-          type="button"
-          onClick={goBack}
-          aria-label="Kembali"
-          className="pointer-events-auto flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white text-forest-900 shadow-[0_6px_16px_-8px_rgba(15,34,9,0.6)]"
-        >
-          <ArrowLeft className="h-5 w-5" strokeWidth={2.25} aria-hidden="true" />
-        </button>
-        <div className="pointer-events-auto flex h-12 min-w-0 flex-1 items-center rounded-2xl bg-white px-4 shadow-[0_6px_16px_-8px_rgba(15,34,9,0.6)]">
-          <p className="truncate text-base font-bold text-ink">
-            Peta usaha
-            {items.length > 0 && <span className="font-medium text-ink-muted tabular-nums"> · {items.length} usaha</span>}
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={showMyPosition}
-          disabled={isLocating}
-          aria-label="Tampilkan posisiku"
-          className="pointer-events-auto flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white text-forest-800 shadow-[0_6px_16px_-8px_rgba(15,34,9,0.6)] disabled:opacity-60"
-        >
-          <LocateFixed className={`h-5 w-5 ${isLocating ? 'animate-pulse' : ''}`} strokeWidth={2.25} aria-hidden="true" />
-        </button>
-      </div>
-
       {locateError && (
-        <p role="alert" className="absolute inset-x-4 top-20 z-[1000] mx-auto max-w-md rounded-2xl bg-white px-4 py-3 text-sm text-red-700 shadow">
+        <p role="alert" className="absolute inset-x-4 top-3 z-[1000] mx-auto max-w-md rounded-lg border border-red-200 bg-white px-4 py-3 text-sm text-red-700 shadow">
           {locateError}
         </p>
       )}
@@ -192,7 +184,7 @@ function Peta() {
       {/* ── Keadaan kosong / galat ──────────────────────────────────── */}
       {(isEmpty || result.error) && (
         <div className="absolute inset-0 z-[900] flex items-center justify-center px-6">
-          <div className="w-full max-w-sm rounded-[var(--radius-card)] bg-white px-6 py-8 text-center">
+          <div className="w-full max-w-sm rounded-xl border border-mint-200 bg-white px-6 py-8 text-center">
             <MapPinOff className="mx-auto h-10 w-10 text-forest-700/40" strokeWidth={1.5} aria-hidden="true" />
             <p className="mt-3 text-base font-semibold text-ink">{result.error ?? 'Belum ada usaha di peta'}</p>
             <p className="mt-1 text-sm text-ink-muted">
@@ -202,7 +194,7 @@ function Peta() {
               <button
                 type="button"
                 onClick={() => setResult((current) => ({ ...current, isLoading: true, error: null, retry: current.retry + 1 }))}
-                className="mt-5 inline-flex h-12 items-center rounded-full bg-forest-800 px-6 text-sm font-semibold text-white"
+                className="mt-5 inline-flex h-12 items-center rounded-lg bg-forest-700 px-6 text-sm font-semibold text-white"
               >
                 Coba lagi
               </button>
@@ -235,6 +227,7 @@ function Peta() {
           </div>
         </motion.div>
       )}
+      </div>
     </div>
   )
 }

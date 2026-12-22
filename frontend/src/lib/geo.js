@@ -5,13 +5,13 @@
 import { useCallback, useEffect, useState } from 'react'
 
 // Titik tengah peta saat belum ada usaha yang memasang lokasi. Atur lewat
-// VITE_MAP_CENTER="lat,lng" (lihat .env.example); tanpa itu dipakai Jakarta.
+// VITE_MAP_CENTER="lat,lng" (lihat .env.example); tanpa itu dipakai titik RW 09 (Meruya Selatan, Kembangan).
 function parseCenter(value) {
   const [lat, lng] = String(value ?? '').split(',').map(Number)
   return Number.isFinite(lat) && Number.isFinite(lng) ? [lat, lng] : null
 }
 
-export const DEFAULT_CENTER = parseCenter(import.meta.env.VITE_MAP_CENTER) ?? [-6.2, 106.816666]
+export const DEFAULT_CENTER = parseCenter(import.meta.env.VITE_MAP_CENTER) ?? [-6.215038, 106.727016]
 
 /** Koordinat usaha sebagai [lat, lng], atau null bila pemilik belum memasang titik. */
 export function pointOf(umkm) {

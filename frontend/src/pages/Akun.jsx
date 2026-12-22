@@ -3,13 +3,12 @@ import { Link, useNavigate } from 'react-router-dom'
 import { motion } from 'motion/react'
 import { MapPin, Store, LayoutDashboard, LogOut, Heart, CalendarDays, Plus, ArrowRight, ImageOff, KeyRound, Pencil } from 'lucide-react'
 import apiClient, { BACKEND_ORIGIN } from '../api/client'
-import { formatRupiah } from '../lib/format'
+import { formatRupiah, initialsOf } from '../lib/format'
 import { parseDateOnly, startOfToday, daysUntilLabel, MONTHS_SHORT } from '../lib/date'
 import BottomNav from '../components/BottomNav'
 import { PageHeader } from '../components/DetailParts'
 import WelcomeScreen from '../components/WelcomeScreen'
 import WhatsAppIcon from '../components/WhatsAppIcon'
-import { Cloud } from '../components/NeighbourhoodScene'
 
 const ROLE_LABELS = {
   admin: 'Admin (Karang Taruna)',
@@ -68,7 +67,7 @@ function QuickAction({ Icon, label, to, onClick, tone = 'default', disabled = fa
   )
 }
 
-/** Kartu profil bergaya sampul langit: avatar, nama, alamat, angka aktivitas, aksi cepat. */
+/** Kartu profil dengan sampul hijau: avatar, nama, alamat, angka aktivitas, aksi cepat. */
 function ProfileCard({ user, onLogout, isLoggingOut }) {
   const action = ROLE_ACTIONS[user.role]
   const joined = formatBulanGabung(user.created_at)
@@ -78,21 +77,15 @@ function ProfileCard({ user, onLogout, isLoggingOut }) {
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-      className="overflow-hidden rounded-xl bg-white shadow-[0_18px_44px_-24px_rgba(15,34,9,0.45)] ring-1 ring-mint-200"
+      className="overflow-hidden rounded-xl border border-mint-200 bg-white"
     >
-      {/* Sampul langit */}
-      <div className="relative h-36 overflow-hidden bg-[linear-gradient(180deg,#d4f2c8_0%,#eaf8e4_100%)]">
-        <Cloud className="absolute left-6 top-5 w-16" drift={14} duration={10} />
-        <Cloud className="absolute left-1/2 top-12 w-12" drift={-10} duration={8} />
-        <svg viewBox="0 0 400 80" preserveAspectRatio="none" aria-hidden="true" className="absolute inset-x-0 bottom-0 h-16 w-full">
-          <path d="M0 80 L90 20 L180 80 Z" fill="#ffffff" opacity="0.6" />
-          <path d="M150 80 L270 10 L400 80 Z" fill="#ffffff" opacity="0.45" />
-        </svg>
+      {/* Sampul hijau polos, senada dengan halaman usaha */}
+      <div className="relative h-28 bg-forest-800">
         {action && (
           <motion.div whileTap={{ scale: 0.96 }} className="absolute right-4 top-4">
             <Link
               to={action.to}
-              className="flex h-11 items-center gap-1.5 rounded-full bg-white px-4 text-sm font-semibold text-ink shadow-[0_6px_16px_-8px_rgba(15,34,9,0.5)] transition-colors hover:bg-mint-50"
+              className="flex h-10 items-center gap-1.5 rounded-lg bg-white px-4 text-sm font-semibold text-forest-800 transition-colors hover:bg-mint-50"
             >
               {action.label}
               <action.Icon className="h-4 w-4" strokeWidth={2.25} aria-hidden="true" />
@@ -103,8 +96,8 @@ function ProfileCard({ user, onLogout, isLoggingOut }) {
 
       {/* Avatar + peran */}
       <div className="flex items-end justify-between gap-3 px-5">
-        <span className="relative -mt-12 flex h-24 w-24 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(160deg,#28d508_0%,#178507_100%)] text-4xl font-bold text-white ring-[5px] ring-white">
-          {user.name ? user.name.charAt(0).toUpperCase() : '?'}
+        <span className="relative -mt-12 flex h-24 w-24 shrink-0 items-center justify-center rounded-full bg-forest-700 text-3xl font-bold text-white ring-[5px] ring-white">
+          {initialsOf(user.name) || '?'}
         </span>
         <span className="mb-1 flex flex-col items-end gap-1">
           <span className="rounded-lg bg-forest-700 px-3 py-1 text-xs font-semibold text-white">
@@ -120,7 +113,7 @@ function ProfileCard({ user, onLogout, isLoggingOut }) {
           <h2 className="text-2xl font-bold leading-tight text-ink">{user.name}</h2>
           <Link
             to="/akun/profil"
-            className="-mr-2 -mt-1 flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-forest-800 transition-colors hover:bg-mint-100"
+            className="-mr-2 -mt-1 flex h-10 shrink-0 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold text-forest-800 transition-colors hover:bg-mint-100"
           >
             <Pencil className="h-4 w-4" strokeWidth={2.25} aria-hidden="true" />
             Ubah
