@@ -8,7 +8,7 @@ import { ArrowLeft, Share2, Check } from 'lucide-react'
  * Dipasang di dalam <main> ber-padding px-4 pt-4; margin negatif membuatnya selebar layar.
  * Bagikan memakai menu bagikan bawaan HP; bila tidak ada, tautan disalin.
  */
-function DetailHeader({ title, shareTitle, fallbackPath = '/' }) {
+function DetailHeader({ title, shareTitle, shareUrl, fallbackPath = '/' }) {
   const navigate = useNavigate()
   const [isCopied, setIsCopied] = useState(false)
 
@@ -19,7 +19,7 @@ function DetailHeader({ title, shareTitle, fallbackPath = '/' }) {
   }
 
   const share = async () => {
-    const url = window.location.href
+    const url = shareUrl ?? window.location.href
     if (navigator.share) {
       try {
         await navigator.share({ title: shareTitle, url })

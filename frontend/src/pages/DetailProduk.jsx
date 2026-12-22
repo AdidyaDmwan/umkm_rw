@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
 import { motion } from 'motion/react'
 import { Star, PackageX, Trash2, ChevronRight, Banknote, MapPin } from 'lucide-react'
-import apiClient from '../api/client'
+import apiClient, { shareLink } from '../api/client'
 import { FloatingTopBar, HeroPhoto, SectionGap, SellerAvatar, InfoRow, ActionBar } from '../components/DetailParts'
 import { formatRupiah, whatsAppLink, formatTanggal, initialsOf } from '../lib/format'
 import { pointOf } from '../lib/geo'
@@ -295,7 +295,7 @@ function DetailProduk() {
           label={product.name}
           dimmed={isSoldOut}
         >
-          <FloatingTopBar shareTitle={product.name} />
+          <FloatingTopBar shareTitle={product.name} shareUrl={shareLink('produk', product.id)} />
           {isSoldOut && (
             <span className="absolute bottom-3 left-3 rounded-md bg-ink/85 px-2.5 py-1 text-sm font-semibold text-white">Stok habis</span>
           )}

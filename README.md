@@ -171,6 +171,7 @@ Selain uji manual lewat Postman dan browser, backend punya feature test Pest (31
 ### 3.13 Siap Dipakai di HP
 - **Bisa dipasang di layar HP (PWA):** manifest, ikon 192/512 dan ikon *maskable*, serta service worker (`frontend/public/sw.js`). Halaman diambil terbaru dari internet dan memakai salinan terakhir saat sinyal hilang; data API dan foto tidak disimpan di HP. Tombol pasang baru muncul setelah aplikasi online dengan HTTPS
 - **Foto dikecilkan otomatis** di HP sebelum diunggah (sisi terpanjang 1600 px, format WebP atau JPEG), sehingga foto kamera 3–8 MB tidak lagi ditolak batas 2 MB dan unggahan lebih hemat kuota
+- **Pratinjau saat dibagikan ke WhatsApp:** tombol bagikan memakai tautan `/bagikan/umkm/{id}`, `/bagikan/produk/{id}`, atau `/bagikan/acara/{id}` di backend. Halaman itu berisi tag Open Graph (nama, keterangan singkat, foto JPEG 600 px), lalu langsung mengarahkan warga ke halaman yang sama di aplikasi. Usaha yang belum disetujui hanya mendapat pratinjau umum, dan nomor WhatsApp serta alamat pemilik tidak pernah ikut
 
 ---
 
@@ -186,6 +187,7 @@ Selain uji manual lewat Postman dan browser, backend punya feature test Pest (31
 - ✅ Pengamanan data warga dan persiapan teknis untuk online
 - ✅ Kebijakan privasi, ubah profil, hapus akun, dan moderasi
 - ✅ Bisa dipasang di layar HP (PWA) dan pengecilan foto otomatis
+- ✅ Pratinjau foto dan nama usaha saat tautan dibagikan ke WhatsApp
 
 **Belum dikerjakan:**
 - ⬜ Mengganti data uji coba dengan data usaha asli warga
@@ -243,7 +245,7 @@ Bisa di hosting bersama yang mendukung PHP 8.3+ dan MySQL, atau di VPS. Frontend
 APP_ENV=production
 APP_DEBUG=false                       # WAJIB false: kalau true, pesan error membocorkan isi server
 APP_URL=https://api.domain-anda.id
-FRONTEND_URL=https://domain-anda.id   # hanya alamat ini yang boleh memanggil API
+FRONTEND_URL=https://domain-anda.id   # hanya alamat ini yang boleh memanggil API; alamat pertama juga tujuan tautan bagikan
 LOG_LEVEL=warning
 ```
 

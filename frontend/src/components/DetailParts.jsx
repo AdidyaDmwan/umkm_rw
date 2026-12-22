@@ -13,15 +13,18 @@ import { initialsOf, iconForCategory } from '../lib/format'
 const floatingButtonClass =
   'flex h-11 w-11 items-center justify-center rounded-full bg-white/95 text-ink shadow-[0_2px_10px_rgba(15,34,9,0.18)] backdrop-blur transition-colors hover:bg-white'
 
-/** Tombol kembali dan bagikan yang mengambang di atas foto. */
-export function FloatingTopBar({ shareTitle, fallbackPath = '/' }) {
+/**
+ * Tombol kembali dan bagikan yang mengambang di atas foto.
+ * shareUrl: tautan yang dibagikan, biasanya dari shareLink() agar muncul pratinjau di WhatsApp.
+ */
+export function FloatingTopBar({ shareTitle, shareUrl, fallbackPath = '/' }) {
   const navigate = useNavigate()
   const [isCopied, setIsCopied] = useState(false)
 
   const goBack = () => (window.history.state?.idx > 0 ? navigate(-1) : navigate(fallbackPath))
 
   const share = async () => {
-    const url = window.location.href
+    const url = shareUrl ?? window.location.href
     if (navigator.share) {
       try {
         await navigator.share({ title: shareTitle, url })

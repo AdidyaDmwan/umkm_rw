@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { motion } from 'motion/react'
 import { ArrowRight, ChevronRight, CalendarX2, Store } from 'lucide-react'
-import apiClient, { BACKEND_ORIGIN } from '../api/client'
+import apiClient, { BACKEND_ORIGIN, shareLink } from '../api/client'
 import BottomNav from '../components/BottomNav'
 import DetailHeader from '../components/DetailHeader'
 import { PageHeader, SellerAvatar } from '../components/DetailParts'
@@ -263,7 +263,7 @@ function EventDetail({ id }) {
   return (
     <div className="min-h-screen bg-white">
       <main className="mx-auto max-w-md px-4 pb-36 pt-4">
-        <DetailHeader title="Detail acara" shareTitle={event?.title ?? 'Acara RW 09'} fallbackPath="/acara" />
+        <DetailHeader title="Detail acara" shareTitle={event?.title ?? 'Acara RW 09'} shareUrl={event ? shareLink('acara', event.id) : undefined} fallbackPath="/acara" />
 
         {isLoading && (
           <div aria-hidden="true">

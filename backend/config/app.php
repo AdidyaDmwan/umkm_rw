@@ -55,6 +55,13 @@ return [
     'url' => env('APP_URL', 'http://localhost'),
 
     /*
+    | Alamat utama aplikasi warga (frontend). Tautan bagikan /bagikan/...
+    | mengarahkan pengunjung ke sini. Diambil dari alamat pertama FRONTEND_URL.
+    */
+
+    'frontend_url' => rtrim(trim(explode(',', (string) env('FRONTEND_URL', 'http://localhost:5173'))[0]), '/'),
+
+    /*
     |--------------------------------------------------------------------------
     | Application Timezone
     |--------------------------------------------------------------------------

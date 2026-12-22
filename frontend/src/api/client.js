@@ -5,6 +5,15 @@ import axios from 'axios'
 // dipakai menyusun URL gambar, karena photo_url dari API selalu relatif.
 export const BACKEND_ORIGIN = (import.meta.env.VITE_BACKEND_URL ?? 'http://127.0.0.1:8000').replace(/\/+$/, '')
 
+/**
+ * Tautan untuk dibagikan ke WhatsApp: /bagikan/... di backend menampilkan
+ * nama dan foto sebagai pratinjau, lalu mengarahkan ke halaman di aplikasi.
+ * @param {'umkm' | 'produk' | 'acara'} type
+ */
+export function shareLink(type, id) {
+  return `${BACKEND_ORIGIN}/bagikan/${type}/${id}`
+}
+
 const apiClient = axios.create({
   baseURL: `${BACKEND_ORIGIN}/api`,
   headers: {

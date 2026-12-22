@@ -2,7 +2,7 @@ import { useState, useEffect, lazy, Suspense } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { motion } from 'motion/react'
 import { Star, Store, Navigation, LocateFixed, Map as MapIcon } from 'lucide-react'
-import apiClient from '../api/client'
+import apiClient, { shareLink } from '../api/client'
 import { FloatingTopBar, HeroPhoto, SectionGap, SellerAvatar, ActionBar } from '../components/DetailParts'
 import ProductCard from '../components/ProductCard'
 import { whatsAppLink } from '../lib/format'
@@ -156,11 +156,11 @@ function DetailUmkm() {
         {/* ── Sampul ────────────────────────────────────────────────── */}
         {umkm.photo_url ? (
           <HeroPhoto photoUrl={umkm.photo_url} alt={umkm.business_name} aspect="aspect-[16/9]">
-            <FloatingTopBar shareTitle={umkm.business_name} />
+            <FloatingTopBar shareTitle={umkm.business_name} shareUrl={shareLink('umkm', umkm.id)} />
           </HeroPhoto>
         ) : (
           <div className="relative h-32 w-full bg-forest-800">
-            <FloatingTopBar shareTitle={umkm.business_name} />
+            <FloatingTopBar shareTitle={umkm.business_name} shareUrl={shareLink('umkm', umkm.id)} />
           </div>
         )}
 
